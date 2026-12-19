@@ -56,7 +56,7 @@ import java.util.concurrent.TimeoutException;
 
 public final class MainActivity extends Activity {
     private static final int API_PORT = 8765;
-    private static final String VERSION = "0.2.3";
+    private static final String VERSION = "0.2.4";
     private static final int CAMERA_PERMISSION = 240;
     private static final int BOOT_NOTIFICATION_PERMISSION = 241;
     private SharedPreferences prefs;
@@ -66,6 +66,7 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private View blank;
     private TextView statusLabel;
+    private Button homeButton;
     private TextView cameraIndicator;
     private CameraMonitor cameraMonitor;
     private TextToSpeech tts;
@@ -162,8 +163,15 @@ public final class MainActivity extends Activity {
         row.addView(updatesButton);
         row.addView(button("Vollbild", v -> setFullscreen(true)));
         toolbar.addView(row);
+        LinearLayout statusRow = new LinearLayout(this);
+        statusRow.setGravity(Gravity.CENTER_VERTICAL);
         statusLabel = text("Lokale Steuerung aus", 13);
-        toolbar.addView(statusLabel);
+        statusRow.addView(statusLabel,new LinearLayout.LayoutParams(0,-2,1));
+        homeButton = button("Startseite öffnen", v -> openStartPage());
+        homeButton.setContentDescription("Gespeicherte VIS-Startseite öffnen");
+        refreshHomeButton();
+        statusRow.addView(homeButton);
+        toolbar.addView(statusRow);
         page.addView(toolbar, new LinearLayout.LayoutParams(-1, -2));
 
         web = new WebView(this);
@@ -222,6 +230,17 @@ public final class MainActivity extends Activity {
             return ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
                 && u.getHost() != null && !u.getHost().isEmpty() && u.getUserInfo() == null;
         } catch (Exception e) { return false; }
+    }
+
+    private void refreshHomeButton() {
+        if(homeButton!=null)homeButton.setEnabled(isWebUrl(prefs.getString("startUrl","")));
+    }
+
+    private void openStartPage() {
+        String address=prefs.getString("startUrl","");
+        if(!isWebUrl(address))return;
+        pendingBootUrl=null;
+        web.loadUrl(address);
     }
 
     private void settings() {
@@ -319,13 +338,17 @@ public final class MainActivity extends Activity {
                 token=imported;
             }
             boolean bootWasEnabled=prefs.getBoolean(StartupPolicy.AUTO_START,false);
+            String previousStartAddress=prefs.getString("startUrl","");
             prefs.edit().putBoolean(StartupPolicy.AUTO_START,bootStart.isChecked())
                 .putBoolean(StartupPolicy.FULLSCREEN,startFullscreen.isChecked())
                 .putString("startUrl", address).putBoolean("apiEnabled", enabled.isChecked())
                 .putString("token",token).putBoolean("localWakeEnabled",localWake.isChecked())
                 .putBoolean("cameraEnabled",cameraEnabled.isChecked()).putInt("cameraSensitivity",sensitivity.getProgress()+1).apply();
-            pendingBootUrl=null; // user entered or confirmed a new start address
-            if (isWebUrl(address)) web.loadUrl(address);
+            // Preserve the actual VIS view, WebView session and pending boot WLAN recovery
+            // when only other settings have changed.
+            if(NavigationPolicy.addressChanged(previousStartAddress,address))pendingBootUrl=null;
+            if(NavigationPolicy.loadOnSave(previousStartAddress,address,isWebUrl(address)))web.loadUrl(address);
+            refreshHomeButton();
             if(!bootStart.isChecked())BootReceiver.cancelNotification(this);
             requestBootNotification=bootStart.isChecked()&&!bootWasEnabled&&Build.VERSION.SDK_INT>=33&&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED;

@@ -34,15 +34,16 @@ jobs:
           cmdline-tools-version: '12266719'
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
-      - name: Test HTTP, frame analysis, local wake, startup and updates
+      - name: Test HTTP, frame analysis, local wake, startup, updates and navigation
         run: |
           mkdir -p test-output
-          javac -d test-output app/src/main/java/de/tabletmanager/client/{LocalApiServer,FrameAnalyzer,LocalWakePolicy,TokenPolicy,StartupPolicy,UpdatePolicy}.java test/{LocalApiServerTest,FrameAnalyzerTest,LocalWakePolicyTest,StartupPolicyTest,UpdatePolicyTest}.java
+          javac -d test-output app/src/main/java/de/tabletmanager/client/{LocalApiServer,FrameAnalyzer,LocalWakePolicy,TokenPolicy,StartupPolicy,UpdatePolicy,NavigationPolicy}.java test/{LocalApiServerTest,FrameAnalyzerTest,LocalWakePolicyTest,StartupPolicyTest,UpdatePolicyTest,NavigationPolicyTest}.java
           java -cp test-output de.tabletmanager.client.LocalApiServerTest
           java -cp test-output de.tabletmanager.client.FrameAnalyzerTest
           java -cp test-output de.tabletmanager.client.LocalWakePolicyTest
           java -cp test-output de.tabletmanager.client.StartupPolicyTest
           java -cp test-output de.tabletmanager.client.UpdatePolicyTest
+          java -cp test-output de.tabletmanager.client.NavigationPolicyTest
       - name: Assemble and verify signed APK
         id: apk
         shell: bash

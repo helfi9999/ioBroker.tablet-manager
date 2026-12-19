@@ -1,5 +1,18 @@
 # Tablet Manager für ioBroker
 
+**0.2.8 – Entwicklungs- und Testversion (Alpha).** Android-Client 0.2.4 (versionCode 6). Einstellungen speichern ohne unnötige VIS-Navigation; explizite Schaltfläche **Startseite öffnen**.
+
+## VIS-Startadresse und Navigation
+
+- Beim Speichern anderer App-Einstellungen bleibt die aktuell geöffnete VIS-Ansicht erhalten. Nur wenn eine gültige neue Startadresse eingegeben und gespeichert wurde, navigiert der Client dorthin. Wird eine Startadresse entfernt, wird nicht versucht, eine leere URL zu öffnen. Ein unverändert gespeicherter Startwert bleibt auch bei noch ausstehender WLAN-Verbindung erhalten.
+- In der Werkzeugleiste **Startseite öffnen** wählen, um bewusst zur gespeicherten Startadresse zu navigieren. Bei nicht eingetragener Adresse bleibt diese Schaltfläche deaktiviert. Zum Zugriff im Vollbild einmal die Zurück-Taste drücken (bei schwarzer Überlagerung gegebenenfalls zuvor einblenden).
+- Beim App-Start wird wie bisher die gespeicherte Adresse geladen. VIS-2 kann anschließend selbst die Ansicht wechseln: Die eindeutige Adresse ist beispielsweise `http://vis-host:8082/vis-2/index.html?Projekt#Ansicht`. Im VIS-2-Editor unter Seite → Optionen den gewünschten **Standard** festlegen. Diese Änderung im Client erzwingt keine Ansicht gegen die Navigation innerhalb der VIS.
+- GitHub-Updateprüfung, Autostart, Kamera, Ladesteuerung und API bleiben unverändert.
+
+### Erstes direktes Update von Client 0.2.3 auf 0.2.4 testen
+
+Nach erfolgreichem Test-Build über den signierten Workflow auf main einen neuen Release (Option publish_release) mit Tag `client-v0.2.4` erstellen. Die installierte 0.2.3 am Tablet noch nicht mit ADB aktualisieren. Im Client 0.2.3 **Updates → Jetzt auf GitHub prüfen**: installiert 0.2.3, veröffentlicht 0.2.4, Update verfügbar. **Signierte APK herunterladen** öffnet den Browser. Android-Installation als Update bestätigen, ggf. den Browser für die Installation aus dieser Quelle vorübergehend zulassen. Keine Deinstallation. Danach App öffnen und Startadresse, API-Token (nicht öffentlich weitergeben), VIS, ioBroker-Verbindung und neue Startseiten-Schaltfläche prüfen. Wenn der Browser auf Android 7.1.1 den Download nicht schafft, mit signierter APK am PC und `adb install -r` auf dem üblichen Weg aktualisieren.
+
 **0.2.7 – Entwicklungs- und Testversion (Alpha).** Android-Client 0.2.3 (versionCode 5). Optionaler GitHub-Updatecheck, direkter Download der signierten APK und Update-Diagnose in ioBroker. Android 7.1.1 bleibt die Mindestversion (API 25). Autostart und VIS-Navigation wurden in dieser Version nicht geändert.
 
 ## Android-App-Veröffentlichungen ohne App-Store

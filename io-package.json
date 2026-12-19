@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.2.7",
+    "version": "0.2.8",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -40,6 +40,10 @@
       }
     ],
     "news": {
+      "0.2.8": {
+        "en": "Android Client 0.2.4: keep current VIS view when saving unchanged start address, add explicit home button",
+        "de": "Android-Client 0.2.4: aktuelle VIS-Ansicht beim Speichern unveränderter Startadresse beibehalten, Startseiten-Schaltfläche"
+      },
       "0.2.7": {
         "en": "Android Client 0.2.3: optional GitHub release checks, signed APK download and update diagnostics",
         "de": "Android-Client 0.2.3: optionale GitHub-Updateprüfung, signierter APK-Download und Update-Datenpunkte"
