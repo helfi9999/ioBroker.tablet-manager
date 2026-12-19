@@ -1,6 +1,11 @@
 name: Android Client APK (signiert)
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Signierte APK zusätzlich öffentlich unter GitHub Releases veröffentlichen"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -8,6 +13,8 @@ jobs:
     # Never make the persistent signing key available to a PR or untrusted branch.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      client_version: ${{ steps.apk.outputs.client_version }}
     defaults:
       run:
         working-directory: android-client
@@ -27,15 +34,17 @@ jobs:
           cmdline-tools-version: '12266719'
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
-      - name: Test HTTP, frame analysis, local wake and startup
+      - name: Test HTTP, frame analysis, local wake, startup and updates
         run: |
           mkdir -p test-output
-          javac -d test-output app/src/main/java/de/tabletmanager/client/{LocalApiServer,FrameAnalyzer,LocalWakePolicy,TokenPolicy,StartupPolicy}.java test/{LocalApiServerTest,FrameAnalyzerTest,LocalWakePolicyTest,StartupPolicyTest}.java
+          javac -d test-output app/src/main/java/de/tabletmanager/client/{LocalApiServer,FrameAnalyzer,LocalWakePolicy,TokenPolicy,StartupPolicy,UpdatePolicy}.java test/{LocalApiServerTest,FrameAnalyzerTest,LocalWakePolicyTest,StartupPolicyTest,UpdatePolicyTest}.java
           java -cp test-output de.tabletmanager.client.LocalApiServerTest
           java -cp test-output de.tabletmanager.client.FrameAnalyzerTest
           java -cp test-output de.tabletmanager.client.LocalWakePolicyTest
           java -cp test-output de.tabletmanager.client.StartupPolicyTest
+          java -cp test-output de.tabletmanager.client.UpdatePolicyTest
       - name: Assemble and verify signed APK
+        id: apk
         shell: bash
         env:
           TM_KEYSTORE_BASE64: ${{ secrets.TABLET_MANAGER_KEYSTORE_BASE64 }}
@@ -54,8 +63,53 @@ jobs:
           test -s "$TM_KEYSTORE_FILE"
           gradle --no-daemon :app:assembleRelease
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          # Read the actual binary, not a workflow input or a release message.
+          badging="$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk)"
+          version="$(printf '%s\n' "$badging" | sed -n "s/^package: name='de.tabletmanager.client' .*versionName='\([^']*\)'.*/\1/p")"
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ ]]; then
+            echo "::error::Unexpected package name or client version"
+            exit 1
+          fi
+          echo "client_version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: Tablet-Manager-Client-signed
           path: android-client/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && inputs.publish_release == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: tablet-manager-client-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Tablet-Manager-Client-signed
+          path: release-apk
+      - name: Publish signed client release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.client_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ ]]
+          tag="client-v$VERSION"
+          # Never replace a released APK or reuse a tag with an unknown commit.
+          status=0
+          git ls-remote --exit-code --tags "https://github.com/$GH_REPO.git" "refs/tags/$tag" >/dev/null || status=$?
+          if [[ "$status" != 2 ]]; then
+            echo "::error::Release tag exists or tag lookup failed. Do not overwrite versions."
+            exit 1
+          fi
+          test -s release-apk/app-release.apk
+          mv release-apk/app-release.apk release-apk/Tablet-Manager-Client.apk
+          gh release create "$tag" release-apk/Tablet-Manager-Client.apk \
+            --target "$GITHUB_SHA" --latest --title "Tablet Manager Client $VERSION" \
+            --notes "Signierte Android-APK (Android 7.1+). Vorhandene App nicht deinstallieren. Installation als Update nur mit identischer App-Signatur. Details siehe README."

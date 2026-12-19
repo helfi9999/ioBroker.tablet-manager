@@ -1,5 +1,43 @@
 # Tablet Manager für ioBroker
 
+**0.2.7 – Entwicklungs- und Testversion (Alpha).** Android-Client 0.2.3 (versionCode 5). Optionaler GitHub-Updatecheck, direkter Download der signierten APK und Update-Diagnose in ioBroker. Android 7.1.1 bleibt die Mindestversion (API 25). Autostart und VIS-Navigation wurden in dieser Version nicht geändert.
+
+## Android-App-Veröffentlichungen ohne App-Store
+
+**Für Benutzer:** Die APKs werden unter [GitHub Releases](https://github.com/helfi9999/ioBroker.tablet-manager/releases) bereitgestellt, sobald der Maintainer einen Release veröffentlicht hat. Die erste Version mit der integrierten Updateprüfung muss einmalig als signiertes Update installiert werden.
+
+- Im Client Vollbild mit der Zurück-Taste verlassen → **Updates**. Dort installierte Version, letzte geprüfte verfügbare Version und Status sehen.
+- **Jetzt auf GitHub prüfen** startet eine manuelle Abfrage. Optional **Automatisch nach Updates suchen** einschalten (standardmäßig aus). In einer geöffneten App wird beim Start und anschließend frühestens nach 24 Stunden geprüft; nach Beenden/Neustart der Aktivität kann erneut geprüft werden. Der Schalter wird sofort gespeichert. Keine Hintergrunddienste, keine Push-Nachrichten.
+- Bei neuer Version wird einmal je Version ein kurzer Hinweis angezeigt; die Schaltfläche **Update verfügbar** bleibt sichtbar, solange die Prüfung eine neuere Version meldet. Bei Vollbild kann man über die Zurück-Taste zur Schaltfläche zurückkehren. Die automatische Prüfung läuft nur bei geöffneter App.
+- **Signierte APK herunterladen** öffnet die feste HTTPS-Downloadadresse des Releases im Browser. Android 7.1 benötigt einen funktionierenden Browser mit TLS und anschließend die Zustimmung zur Installation aus unbekannter Quelle (nur für die Installation erlauben und hinterher wieder deaktivieren). Bei neuerem Android ggf. dem verwendeten Browser die Installation aus dieser Quelle erlauben. Keine stille Installation und keine Installer-Berechtigung im Client. Alternativ die APK auf dem Rechner herunterladen und mit dem bestehenden Verfahren `adb install -r` installieren.
+- **App nicht deinstallieren.** Gleicher Paketname und derselbe private Signaturschlüssel wie beim vorher installierten Build sind für ein Update mit Datenerhalt erforderlich. Bei Signaturfehler abbrechen; niemals durch Deinstallation umgehen. URL, Token und Einstellungen sollten beim Update erhalten bleiben.
+- Die Abfrage nutzt ausschließlich die öffentliche HTTPS-API des GitHub-Projekts, prüft die letzten 30 Releases und berücksichtigt nur veröffentlichte nicht als Vorabversion markierte Client-Tags `client-vMAJOR.MINOR.PATCH` mit fertig hochgeladener Datei `Tablet-Manager-Client.apk` und erwarteter Downloadadresse. Keine Übertragung von Token, VIS-Adresse, Geräte-ID, Kamera- oder Akkuwerten an GitHub; der Server erhält als Teil normaler Netzwerkkommunikation die öffentliche IP und einen statischen User-Agent. Kein Zugriff auf beliebige Release-URLs, keine automatische Installation und keine Umgehung der Android-Signaturprüfung. Falls GitHub nicht erreichbar ist oder ein altes Tablet TLS-/Browserprobleme hat, ist der PC-Download weiterhin möglich.
+
+### Update-Datenpunkte
+
+Unter `tablet-manager.0.<Gerätename>.info` (alle lesend, nur eigener Client):
+
+| Datenpunkt | Bedeutung |
+|---|---|
+| appVersion | Tatsächlich installierte Client-Version |
+| latestAppVersion | Höchste passende veröffentlichte Version aus der letzten Prüfung; leer, wenn unbekannt |
+| updateAutoCheck | Automatische Prüfung aktiviert |
+| updateCheckStatus | notChecked / checking / available / current / noRelease / error |
+| updateAvailable | true nur nach gültiger Prüfung einer neueren Version |
+| lastUpdateCheck | Zeitpunkt der letzten beendeten Prüfung (Unix-ms), 0 noch nicht geprüft |
+
+Werte gelten nur bei erreichbarem Gerät und entsprechendem Prüfstatus. Bei älteren Client-Versionen fehlen die Zusatzinformationen. Die verbleibenden Treiber und die Lade-/Displayautomatik bleiben unverändert.
+
+### Für den Maintainer: signierte APK veröffentlichen
+
+1. Adapter-/App-Quellcode mit erhöhten Adapter- und Client-Versionen sowie monoton steigendem Client-versionCode committen und auf `main` pushen. `npm test` vorab ausführen.
+2. Unter Actions den bestehenden Workflow **Android Client APK (signiert)** manuell starten, Branch main. Das neue Kontrollkästchen `publish_release` standardmäßig **aus** lassen: Dadurch laufen Tests und Signatur-Build wie bisher, ohne öffentlichen Release.
+3. Das signierte Artifact herunterladen und via `adb install -r` auf einem Tablet testen; nicht deinstallieren. Versions-, Token-, VIS- und Update-Dialog-Tests durchführen.
+4. Erst nach erfolgreichem Test denselben Workflow bei unverändertem Commit mit `publish_release` **an** starten. Der separate Publish-Job erhält nur Schreibrecht für Repository-Inhalte, nicht die Signier-Secrets. Er veröffentlicht die APK unter einem neuen Tag `client-v0.2.3` (bzw. der aktuellen Client-Version) mit der festen Datei `Tablet-Manager-Client.apk`. Vorhandene Tags werden nicht überschrieben; bei einem unvollständigen Release erst dessen Zustand in GitHub manuell überprüfen.
+5. Nun kann die APK ohne GitHub-Login aus dem öffentlichen Releases-Bereich heruntergeladen werden. Die App erkennt eine neuere veröffentlichte Version bei der nächsten manuellen/automatischen Prüfung, nicht schon beim Push des Quellcodes. Eine bereits installierte 0.2.3 meldet nach Veröffentlichung von 0.2.3 **current**; ein echtes Update von 0.2.3 auf eine spätere Version muss noch am Gerät getestet werden.
+
+Die dauerhafte APK-Signatur erfolgt weiter mit den vorhandenen Repository-Secrets. Keine neuen Geheimnisse, kein Einchecken des privaten Schlüssels und kein automatisches Veröffentlichen bei Push. Keine Google-Play-Veröffentlichung; Play-Anbindung wäre ein eigener späterer Schritt.
+
 **0.2.6 – Entwicklungs- und Testversion (Alpha).** Neu: Android-Client 0.2.2 (versionCode 4) mit optionalem Start nach Tablet-Neustart und Vollbild beim App-Start. Die Admin-Filterkorrektur 0.2.5 bleibt erhalten. Kamera, Ladeautomatik und bisherige Treiber bleiben kompatibel.
 
 ## Start nach Neustart / Vollbild

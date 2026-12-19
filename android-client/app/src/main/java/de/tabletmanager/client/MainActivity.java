@@ -56,7 +56,7 @@ import java.util.concurrent.TimeoutException;
 
 public final class MainActivity extends Activity {
     private static final int API_PORT = 8765;
-    private static final String VERSION = "0.2.2";
+    private static final String VERSION = "0.2.3";
     private static final int CAMERA_PERMISSION = 240;
     private static final int BOOT_NOTIFICATION_PERMISSION = 241;
     private SharedPreferences prefs;
@@ -83,11 +83,21 @@ public final class MainActivity extends Activity {
     private InetAddress startingAddress;
     private String pendingBootUrl;
     private boolean requestBootNotification;
+    private static final String AUTO_UPDATE_CHECK = "autoUpdateCheck";
+    private boolean updateRunning;
+    private boolean destroyed;
+    private long lastUpdateAttempt = -1;
+    private long lastUpdateCheck = 0;
+    private String latestVersion;
+    private String updateStatus = "notChecked";
+    private Button updatesButton, updateDownloadButton, updateCheckButton;
+    private TextView updateDialogStatus;
     private final Handler networkHandler=new Handler(Looper.getMainLooper());
     private final Runnable networkWatch=new Runnable() {
         @Override public void run() {
             if(!resumed)return;
             retryConnectivity();
+            maybeCheckUpdate(false);
             networkHandler.postDelayed(this,5000L);
         }
     };
@@ -148,6 +158,8 @@ public final class MainActivity extends Activity {
         TextView title = text("Tablet Manager", 19);
         row.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         row.addView(button("Einstellungen", v -> settings()));
+        updatesButton=button("Updates",v -> showUpdates());
+        row.addView(updatesButton);
         row.addView(button("Vollbild", v -> setFullscreen(true)));
         toolbar.addView(row);
         statusLabel = text("Lokale Steuerung aus", 13);
@@ -330,6 +342,110 @@ public final class MainActivity extends Activity {
         dialog.show();
     }
 
+    private boolean updateAvailable() {
+        return "available".equals(updateStatus)&&UpdatePolicy.validVersion(latestVersion)
+            &&UpdatePolicy.compare(latestVersion,VERSION)>0;
+    }
+
+    private String updateMessage() {
+        String message="Installiert: "+VERSION;
+        if(latestVersion!=null)message+="\nVeröffentlicht: "+latestVersion;
+        switch(updateStatus) {
+            case "checking":return message+"\nPrüfe GitHub …";
+            case "available":return message+"\nEine neue Version ist verfügbar.";
+            case "current":return message+"\nKein neueres veröffentlichtes Update.";
+            case "noRelease":return message+"\nNoch keine passende APK unter GitHub Releases.";
+            case "error":return message+"\nGitHub nicht erreichbar oder ungültige Antwort. Später erneut prüfen.";
+            default:return message+"\nNoch nicht geprüft.";
+        }
+    }
+
+    private void updateViews() {
+        if(updatesButton!=null)updatesButton.setText(updateAvailable()?"Update verfügbar":"Updates");
+        if(updateDialogStatus!=null)updateDialogStatus.setText(updateMessage());
+        if(updateDownloadButton!=null)updateDownloadButton.setEnabled(updateAvailable());
+        if(updateCheckButton!=null)updateCheckButton.setEnabled(!updateRunning);
+    }
+
+    private void notifyAvailableUpdate() {
+        if(!resumed||!updateAvailable())return;
+        if(!latestVersion.equals(prefs.getString("lastUpdateNotice",""))) {
+            prefs.edit().putString("lastUpdateNotice",latestVersion).apply();
+            Toast.makeText(this,"Tablet Manager Update "+latestVersion+" verfügbar",Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showUpdates() {
+        LinearLayout content=new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(22),dp(10),dp(22),dp(12));
+        updateDialogStatus=text(updateMessage(),15);
+        content.addView(updateDialogStatus);
+        Switch automatic=new Switch(this);
+        automatic.setText("Automatisch nach Updates suchen");
+        automatic.setChecked(prefs.getBoolean(AUTO_UPDATE_CHECK,false));
+        content.addView(automatic);
+        content.addView(text("Optional: beim Öffnen und danach höchstens täglich während die App geöffnet ist. Hierfür wird GitHub per HTTPS kontaktiert. Kein API-Token, keine VIS-Adresse und keine Kamera- oder Gerätedaten werden gesendet. GitHub erhält netzbedingt die öffentliche IP-Adresse.",13));
+        automatic.setOnCheckedChangeListener((view,checked)->{
+            prefs.edit().putBoolean(AUTO_UPDATE_CHECK,checked).apply();
+            if(checked)maybeCheckUpdate(false);
+        });
+        updateCheckButton=button("Jetzt auf GitHub prüfen",v -> maybeCheckUpdate(true));
+        content.addView(updateCheckButton);
+        updateDownloadButton=button("Signierte APK herunterladen",v -> openUpdateDownload());
+        content.addView(updateDownloadButton);
+        content.addView(text("Der Download öffnet deinen Browser. Die Installation muss am Tablet bestätigt werden. Nur als Update der bestehenden App installieren; nicht deinstallieren. Android überprüft dabei die App-Signatur.",13));
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(content);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("App-Updates").setView(scroll)
+            .setPositiveButton("Schließen",null).create();
+        dialog.setOnDismissListener(d -> {
+            updateDialogStatus=null;updateDownloadButton=null;updateCheckButton=null;
+        });
+        updateViews();
+        dialog.show();
+    }
+
+    private void openUpdateDownload() {
+        if(!updateAvailable())return;
+        try {
+            Intent intent=new Intent(Intent.ACTION_VIEW,Uri.parse(UpdatePolicy.downloadUrl(latestVersion)));
+            intent.addCategory(Intent.CATEGORY_BROWSABLE);
+            startActivity(intent);
+        } catch(RuntimeException e) {
+            Toast.makeText(this,"Kein Browser verfügbar. APK über GitHub Releases am PC laden.",Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void maybeCheckUpdate(boolean manual) {
+        if(destroyed||!resumed||updateRunning)return;
+        long now=SystemClock.elapsedRealtime();
+        if(!manual&&!UpdatePolicy.due(prefs.getBoolean(AUTO_UPDATE_CHECK,false),resumed,updateRunning,lastUpdateAttempt,now))return;
+        // A manual retry is intentionally user initiated; never overlap network requests.
+        lastUpdateAttempt=now;
+        updateRunning=true;
+        updateStatus="checking";
+        latestVersion=null;
+        updateViews();
+        new Thread(()->{
+            String version=null;
+            boolean failed=false;
+            try {version=GitHubUpdates.check();}catch(Exception e){failed=true;}
+            final String result=version;
+            final boolean error=failed;
+            runOnUiThread(()->{
+                if(destroyed)return;
+                updateRunning=false;
+                lastUpdateCheck=System.currentTimeMillis();
+                latestVersion=result;
+                updateStatus=error?"error":result==null?"noRelease":
+                    UpdatePolicy.compare(result,VERSION)>0?"available":"current";
+                updateViews();
+                notifyAvailableUpdate();
+            });
+        },"tablet-manager-update-check").start();
+    }
+
     private InetAddress wifiAddress() {
         try {
             ConnectivityManager cm = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -451,6 +567,8 @@ public final class MainActivity extends Activity {
         BootReceiver.cancelNotification(this);
         networkHandler.removeCallbacks(networkWatch);
         retryConnectivity();
+        maybeCheckUpdate(false);
+        notifyAvailableUpdate();
         networkHandler.postDelayed(networkWatch,5000L);
     }
 
@@ -464,6 +582,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        destroyed=true;
         networkHandler.removeCallbacks(networkWatch);
         if(cameraMonitor!=null)cameraMonitor.close();
         stopApi();
@@ -531,6 +650,11 @@ public final class MainActivity extends Activity {
         data.put("model", Build.MODEL);
         data.put("appVersion", VERSION);
         data.put("androidVersion", Build.VERSION.RELEASE);
+        data.put("updateAutoCheck",prefs.getBoolean(AUTO_UPDATE_CHECK,false));
+        data.put("updateCheckStatus",updateStatus);
+        data.put("latestAppVersion",latestVersion==null?"":latestVersion);
+        data.put("updateAvailable",updateAvailable());
+        data.put("lastUpdateCheck",lastUpdateCheck);
         boolean autoStart=prefs.getBoolean(StartupPolicy.AUTO_START,false);
         data.put("autoStartEnabled",autoStart);
         data.put("autoStartMode",StartupPolicy.mode(autoStart,Build.VERSION.SDK_INT,BootReceiver.notificationsAllowed(this)));
