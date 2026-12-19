@@ -509,8 +509,8 @@
           "type": "staticText",
           "sm": 12,
           "text": {
-            "en": "Optional: one row per tablet, exact name from Devices. In Manual mode use display.brightness directly. Automatic mode requires a numeric light sensor (lux).",
-            "de": "Optional: pro Tablet eine Zeile, exakter Name wie unter Geräte. Im manuellen Modus display.brightness direkt steuern. Die Automatik benötigt einen numerischen Helligkeitssensor (Lux)."
+            "en": "Choose external lux sensor or Tablet Manager Client front camera. Camera brightness is a relative 0–100 value, not lux. Camera mode does not need an external object ID.",
+            "de": "Externen Lux-Sensor oder Frontkamera unseres Tablet Manager Clients auswählen. Die Kamera liefert 0–100 % relative Helligkeit, keine Lux-Messung. Bei Kamera ist kein externer Datenpunkt nötig."
           }
         },
         "brightnessRules": {
@@ -558,11 +558,37 @@
               ]
             },
             {
+              "attr": "source",
+              "type": "select",
+              "title": {
+                "en": "Sensor source",
+                "de": "Sensorquelle"
+              },
+              "default": "external",
+              "width": 170,
+              "options": [
+                {
+                  "value": "external",
+                  "label": {
+                    "en": "External sensor",
+                    "de": "Externer Sensor"
+                  }
+                },
+                {
+                  "value": "camera",
+                  "label": {
+                    "en": "Tablet front camera",
+                    "de": "Tablet-Frontkamera"
+                  }
+                }
+              ]
+            },
+            {
               "attr": "sensorId",
               "type": "objectId",
               "title": {
-                "en": "Light sensor (lux)",
-                "de": "Helligkeitssensor (Lux)"
+                "en": "External light sensor (optional)",
+                "de": "Externer Lux-Sensor (optional)"
               },
               "default": "",
               "width": 300,
@@ -576,8 +602,8 @@
               "attr": "lowLux",
               "type": "number",
               "title": {
-                "en": "Dark at ≤ (lx)",
-                "de": "Dunkel bei ≤ (lx)"
+                "en": "Dark ≤ (lx / %)",
+                "de": "Dunkel ≤ (lx / %)"
               },
               "default": 30,
               "width": 120,
@@ -588,8 +614,8 @@
               "attr": "highLux",
               "type": "number",
               "title": {
-                "en": "Bright at ≥ (lx)",
-                "de": "Hell bei ≥ (lx)"
+                "en": "Bright ≥ (lx / %)",
+                "de": "Hell ≥ (lx / %)"
               },
               "default": 100,
               "width": 120,
@@ -635,16 +661,16 @@
           "type": "staticText",
           "sm": 12,
           "text": {
-            "en": "At/below the lower lux limit use the dark setting; at/above the upper limit use the bright setting. Between limits retain the previous target (no change until a limit is reached after startup). Manual changes can be overwritten by the next automatic query.",
-            "de": "Bei der unteren Lux-Grenze oder darunter gilt der Dunkel-Wert, bei der oberen Grenze oder darüber der Hell-Wert. Dazwischen bleibt der letzte Sollwert erhalten (nach Start zunächst keine Änderung bis zum Erreichen einer Grenze). Manuelle Änderungen können beim nächsten Automatiklauf überschrieben werden."
+            "en": "Use lower/upper thresholds in lux for external sensors or 0–100 for the camera (e.g. 25/60). Between limits keep the last target. In manual mode use display.brightness.",
+            "de": "Grenzwerte in Lux für externe Sensoren oder 0–100 für die Kamera (z. B. 25/60). Zwischen den Grenzen bleibt der letzte Sollwert erhalten. Manuell: display.brightness direkt steuern."
           }
         },
         "_safety": {
           "type": "staticText",
           "sm": 12,
           "text": {
-            "en": "Use only confirmed numeric sensor values. Missing or invalid readings pause the rule. The app has no integrated lux sensor in this version.",
-            "de": "Nur bestätigte numerische Sensorwerte verwenden. Fehlende oder ungültige Werte pausieren die Regel. Die App hat in dieser Version keinen integrierten Lux-Sensor."
+            "en": "Enable the camera locally in the app first. Measurements are relative and can change with auto exposure. Invalid or missing readings pause automatic commands.",
+            "de": "Kamera zuerst lokal in der App einschalten. Die Messwerte sind relativ und können sich durch die automatische Belichtung verändern. Ohne gültige aktuelle Messung werden keine automatischen Befehle gesendet."
           }
         }
       }
@@ -660,8 +686,8 @@
           "type": "staticText",
           "sm": 12,
           "text": {
-            "en": "Optional: connect a confirmed boolean motion or presence state per tablet. Manual is the default. One sensor may serve several tablets.",
-            "de": "Optional: pro Tablet einen bestätigten Boolean-Bewegungs- oder Präsenz-Datenpunkt auswählen. Manuell ist Standard. Ein Sensor kann mehreren Tablets zugeordnet werden."
+            "en": "Select external boolean motion sensor or Tablet Manager Client front camera. Camera mode does not need an external object ID. Manual is default.",
+            "de": "Externen Boolean-Bewegungsmelder oder Frontkamera unseres Tablet Manager Clients auswählen. Bei Kamera ist kein externer Datenpunkt nötig. Manuell ist Standard."
           }
         },
         "motionRules": {
@@ -709,11 +735,37 @@
               ]
             },
             {
+              "attr": "source",
+              "type": "select",
+              "title": {
+                "en": "Sensor source",
+                "de": "Sensorquelle"
+              },
+              "default": "external",
+              "width": 170,
+              "options": [
+                {
+                  "value": "external",
+                  "label": {
+                    "en": "External sensor",
+                    "de": "Externer Sensor"
+                  }
+                },
+                {
+                  "value": "camera",
+                  "label": {
+                    "en": "Tablet front camera",
+                    "de": "Tablet-Frontkamera"
+                  }
+                }
+              ]
+            },
+            {
               "attr": "sensorId",
               "type": "objectId",
               "title": {
-                "en": "Motion sensor",
-                "de": "Bewegungsmelder"
+                "en": "External motion sensor (optional)",
+                "de": "Externer Bewegungsmelder (optional)"
               },
               "default": "",
               "width": 300,
@@ -739,8 +791,8 @@
               "attr": "invert",
               "type": "checkbox",
               "title": {
-                "en": "Invert sensor",
-                "de": "Sensor invertieren"
+                "en": "Invert external sensor",
+                "de": "Externen Sensor invertieren"
               },
               "default": false,
               "width": 140
@@ -776,8 +828,8 @@
           "type": "staticText",
           "sm": 12,
           "text": {
-            "en": "The Tablet Manager Client must remain open and reachable. No built-in motion detection or Android wake-up from sleep in this release.",
-            "de": "Der Tablet Manager Client muss geöffnet und erreichbar bleiben. Diese Version bietet keine integrierte Bewegungserkennung und kein Aufwecken aus dem Android-Ruhezustand."
+            "en": "Camera mode requires the foreground app and local camera permission. No images are stored or transferred; only scene brightness and motion are reported. Camera motion can miss movement in darkness. It cannot wake a physically sleeping Android tablet.",
+            "de": "Kamera benötigt die geöffnete App und lokale Kamerafreigabe. Keine Bildspeicherung oder Bildübertragung, nur relative Helligkeit und Bewegung. Bei Dunkelheit kann die Kamera Bewegung übersehen. Ein Tablet im echten Android-Ruhezustand wird nicht aufgeweckt."
           }
         }
       }
@@ -815,6 +867,24 @@
           "text": {
             "en": "Use a trusted local network. HTTP transmits credentials without transport encryption; HTTPS requires a trusted certificate.",
             "de": "Nur im vertrauenswürdigen Heimnetz betreiben. HTTP überträgt Zugangsdaten unverschlüsselt; HTTPS benötigt ein vertrauenswürdiges Zertifikat."
+          }
+        },
+        "cameraPollSeconds": {
+          "type": "number",
+          "label": {
+            "en": "Active camera motion polling (seconds)",
+            "de": "Abfrageintervall bei aktiver Kamerabewegung (Sekunden)"
+          },
+          "min": 2,
+          "max": 10,
+          "sm": 6
+        },
+        "_cameraPoll": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Only tablets with active camera motion automation use the faster interval; ordinary polling is used otherwise.",
+            "de": "Nur Tablets mit aktiver Kamera-Bewegungsautomatik werden schneller abgefragt. Ansonsten gilt das normale Abfrageintervall."
           }
         }
       }

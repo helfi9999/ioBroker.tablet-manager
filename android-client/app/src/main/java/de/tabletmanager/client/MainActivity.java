@@ -1,5 +1,6 @@
 package de.tabletmanager.client;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
@@ -8,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.LinkAddress;
@@ -34,6 +36,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import org.json.JSONException;
@@ -50,7 +53,8 @@ import java.util.concurrent.TimeoutException;
 
 public final class MainActivity extends Activity {
     private static final int API_PORT = 8765;
-    private static final String VERSION = "0.1.0";
+    private static final String VERSION = "0.2.0";
+    private static final int CAMERA_PERMISSION = 240;
     private SharedPreferences prefs;
     private String token;
     private WebView web;
@@ -58,6 +62,8 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private View blank;
     private TextView statusLabel;
+    private TextView cameraIndicator;
+    private CameraMonitor cameraMonitor;
     private TextToSpeech tts;
     private boolean ttsReady;
     private boolean settingsOpen;
@@ -81,6 +87,7 @@ public final class MainActivity extends Activity {
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         makeUi();
+        cameraMonitor = new CameraMonitor();
         applyBrightness(Math.max(1, Math.min(100, prefs.getInt("brightness", 60))));
         tts = new TextToSpeech(this, status -> ttsReady = status == TextToSpeech.SUCCESS);
         String url = prefs.getString("startUrl", "");
@@ -151,6 +158,14 @@ public final class MainActivity extends Activity {
         blank.setOnClickListener(v -> setBlank(false));
         blank.setVisibility(View.GONE);
         root.addView(blank, new FrameLayout.LayoutParams(-1, -1));
+        cameraIndicator = text("Kamera freigegeben", 11);
+        cameraIndicator.setTextColor(Color.WHITE);
+        cameraIndicator.setBackgroundColor(Color.argb(200,20,57,98));
+        cameraIndicator.setPadding(dp(6),dp(3),dp(6),dp(3));
+        cameraIndicator.setVisibility(View.GONE);
+        FrameLayout.LayoutParams badge = new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);
+        badge.setMargins(dp(4),dp(4),dp(4),dp(4));
+        root.addView(cameraIndicator,badge);
         setContentView(root);
         if (Build.VERSION.SDK_INT >= 35) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -192,6 +207,24 @@ public final class MainActivity extends Activity {
         enabled.setText("Lokale REST-Steuerung erlauben");
         enabled.setChecked(prefs.getBoolean("apiEnabled", false));
         content.addView(enabled);
+        Switch cameraEnabled = new Switch(this);
+        cameraEnabled.setText("Frontkamera: Bewegung und relative Helligkeit");
+        cameraEnabled.setChecked(prefs.getBoolean("cameraEnabled",false));
+        content.addView(cameraEnabled);
+        content.addView(text("Die Frontkamera wird nur in der geöffneten App verwendet. Es werden keine Bilder, Videos oder Audiodaten gespeichert oder übertragen. Nur relative Helligkeit und Bewegung werden an ioBroker gemeldet. Die Kamera kann den Stromverbrauch erhöhen.",13));
+        content.addView(text("Bewegungsempfindlichkeit (1–100)",15));
+        SeekBar sensitivity = new SeekBar(this);
+        sensitivity.setMax(99);
+        sensitivity.setProgress(Math.max(0,Math.min(99,prefs.getInt("cameraSensitivity",50)-1)));
+        TextView sensitivityValue = text(String.valueOf(sensitivity.getProgress()+1),13);
+        sensitivity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar,int progress,boolean user) {sensitivityValue.setText(String.valueOf(progress+1));}
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        content.addView(sensitivity);
+        content.addView(sensitivityValue);
+        content.addView(text("Kamerastatus: "+cameraMonitor.snapshot().status,13));
         InetAddress local = wifiAddress();
         content.addView(text("WLAN-Adresse: " + (local == null ? "Kein WLAN" : local.getHostAddress()) + ":" + API_PORT, 14));
         content.addView(text("API-Token (privat halten)", 15));
@@ -213,10 +246,15 @@ public final class MainActivity extends Activity {
                 url.setError("Gültige HTTP- oder HTTPS-Adresse eingeben");
                 return;
             }
-            prefs.edit().putString("startUrl", address).putBoolean("apiEnabled", enabled.isChecked()).apply();
+            prefs.edit().putString("startUrl", address).putBoolean("apiEnabled", enabled.isChecked())
+                .putBoolean("cameraEnabled",cameraEnabled.isChecked()).putInt("cameraSensitivity",sensitivity.getProgress()+1).apply();
             if (isWebUrl(address)) web.loadUrl(address);
             if (enabled.isChecked()) startApi(); else stopApi();
             dialog.dismiss();
+            if (cameraEnabled.isChecked() && checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED) {
+                refreshCamera();
+                requestPermissions(new String[]{Manifest.permission.CAMERA},CAMERA_PERMISSION);
+            } else refreshCamera();
         }));
         dialog.show();
     }
@@ -288,9 +326,27 @@ public final class MainActivity extends Activity {
         if (statusLabel != null) statusLabel.setText("Lokale Steuerung aus");
     }
 
+    private void refreshCamera() {
+        if(cameraMonitor==null)return;
+        boolean enabled=resumed&&prefs.getBoolean("cameraEnabled",false);
+        boolean granted=checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED;
+        cameraMonitor.configure(enabled&&granted,prefs.getInt("cameraSensitivity",50));
+        cameraIndicator.setVisibility(enabled&&granted?View.VISIBLE:View.GONE);
+    }
+
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) {
+        super.onRequestPermissionsResult(code,permissions,results);
+        if(code==CAMERA_PERMISSION) {
+            if(results.length==0||results[0]!=PackageManager.PERMISSION_GRANTED)
+                Toast.makeText(this,"Keine Kamera-Freigabe – Kamera-Automatik pausiert",Toast.LENGTH_LONG).show();
+            refreshCamera();
+        }
+    }
+
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        refreshCamera();
         if (prefs != null && prefs.getBoolean("apiEnabled", false)) startApi();
     }
 
@@ -298,10 +354,12 @@ public final class MainActivity extends Activity {
         super.onPause();
         // Alpha: deliberately do not offer device control once the client is no longer foreground.
         resumed = false;
+        refreshCamera();
         stopApi();
     }
 
     @Override protected void onDestroy() {
+        if(cameraMonitor!=null)cameraMonitor.close();
         stopApi();
         if (tts != null) { tts.stop(); tts.shutdown(); }
         if (web != null) web.destroy();
@@ -362,6 +420,16 @@ public final class MainActivity extends Activity {
         data.put("androidVersion", Build.VERSION.RELEASE);
         data.put("brightness", brightness);
         data.put("blanked", blanked);
+        CameraMonitor.Snapshot camera = cameraMonitor.snapshot();
+        boolean allowed = prefs.getBoolean("cameraEnabled",false) &&
+            checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED;
+        boolean active = allowed && camera.active();
+        data.put("cameraActive",active);
+        data.put("cameraStatus",prefs.getBoolean("cameraEnabled",false)&&!allowed?"permissionRequired":camera.status);
+        if(active) {
+            data.put("cameraBrightness",camera.brightness);
+            data.put("cameraMotion",camera.motion);
+        }
         PowerManager power = (PowerManager)getSystemService(Context.POWER_SERVICE);
         if (power != null) data.put("screenOn", power.isInteractive());
         String current = web.getUrl();

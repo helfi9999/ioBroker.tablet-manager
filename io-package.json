@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -40,6 +40,10 @@
       }
     ],
     "news": {
+      "0.2.3": {
+        "en": "Optional local front-camera scene brightness and motion with Android Client 0.2.0",
+        "de": "Optionale lokale Frontkamera-Helligkeits- und Bewegungserkennung mit Android-Client 0.2.0"
+      },
       "0.2.2": {
         "en": "Per-tablet brightness and motion/screensaver rules using external ioBroker sensors",
         "de": "Helligkeits- und Bewegungs-/Bildschirmschoner-Automatik pro Tablet mit externen ioBroker-Sensoren"
@@ -72,7 +76,8 @@
     "credential8": "",
     "chargers": [],
     "brightnessRules": [],
-    "motionRules": []
+    "motionRules": [],
+    "cameraPollSeconds": 3
   },
   "encryptedNative": [
     "credential1",
