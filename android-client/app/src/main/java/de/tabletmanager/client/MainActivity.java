@@ -59,7 +59,7 @@ import java.util.concurrent.TimeoutException;
 
 public final class MainActivity extends Activity {
     private static final int API_PORT = 8765;
-    private static final String VERSION = "0.2.9";
+    private static final String VERSION = "0.3.0";
     private static final int CAMERA_PERMISSION = 240;
     private static final int BOOT_NOTIFICATION_PERMISSION = 241;
     private SharedPreferences prefs;
@@ -459,6 +459,13 @@ public final class MainActivity extends Activity {
         enabled.setText("Lokale REST-Steuerung erlauben");
         enabled.setChecked(prefs.getBoolean("apiEnabled", false));
         content.addView(enabled);
+        Switch remoteSettings=new Switch(this);
+        remoteSettings.setText("Fernkonfiguration über ioBroker erlauben");
+        remoteSettings.setChecked(prefs.getBoolean(RemoteSettingsPolicy.ALLOWED,false));
+        remoteSettings.setEnabled(enabled.isChecked());
+        enabled.setOnCheckedChangeListener((view,checked)->remoteSettings.setEnabled(checked));
+        content.addView(remoteSettings);
+        content.addView(text("Erlaubt dem verbundenen ioBroker, VIS-Adresse, Darstellung, Kameraempfindlichkeit und Startoptionen zu ändern. Token und Berechtigungen bleiben lokal.",13));
         Switch cameraEnabled = new Switch(this);
         cameraEnabled.setText("Frontkamera: Bewegung und relative Helligkeit");
         cameraEnabled.setChecked(prefs.getBoolean("cameraEnabled",false));
@@ -529,6 +536,7 @@ public final class MainActivity extends Activity {
                 .putBoolean(StartupPolicy.FULLSCREEN,startFullscreen.isChecked())
                 .putBoolean(VisRecoveryPolicy.ENABLED,recoverVis.isChecked())
                 .putString("startUrl", address).putBoolean("apiEnabled", enabled.isChecked())
+                .putBoolean(RemoteSettingsPolicy.ALLOWED,enabled.isChecked()&&remoteSettings.isChecked())
                 .putString("token",token).putBoolean("localWakeEnabled",localWake.isChecked())
                 .putBoolean("cameraEnabled",cameraEnabled.isChecked()).putInt("cameraSensitivity",sensitivity.getProgress()+1).apply();
             // Preserve the actual VIS view, WebView session and pending boot WLAN recovery
@@ -967,6 +975,9 @@ public final class MainActivity extends Activity {
         data.put("model", Build.MODEL);
         data.put("appVersion", VERSION);
         data.put("androidVersion", Build.VERSION.RELEASE);
+        data.put("remoteSettingsAllowed",prefs.getBoolean(RemoteSettingsPolicy.ALLOWED,false));
+        data.put("startUrl",prefs.getString("startUrl",""));
+        data.put("cameraSensitivity",Math.max(1,Math.min(100,prefs.getInt("cameraSensitivity",50))));
         data.put("webZoomEnabled",webDisplay.zoom);
         data.put("webOverview",webDisplay.overview);
         data.put("webWideViewport",webDisplay.wide);
@@ -1018,6 +1029,53 @@ public final class MainActivity extends Activity {
         return data.toString();
     }
 
+    private void applyRemoteSettings(Object value) throws LocalApiServer.BadRequest {
+        // HTTP handler already authenticated the token and checks activity lifecycle.
+        if(!prefs.getBoolean(RemoteSettingsPolicy.ALLOWED,false)||settingsOpen||webDisplayDialogOpen)
+            throw new LocalApiServer.BadRequest("Remote settings unavailable");
+        if(!(value instanceof JSONObject))throw new LocalApiServer.BadRequest("Invalid settings");
+        JSONObject object=(JSONObject)value;
+        java.util.Map<String,Object> raw=new java.util.LinkedHashMap<>();
+        java.util.Iterator<String> keys=object.keys();
+        while(keys.hasNext()) {
+            String key=keys.next();
+            raw.put(key,object.opt(key));
+        }
+        java.util.Map<String,Object> patch;
+        try {patch=RemoteSettingsPolicy.validate(raw);}
+        catch(IllegalArgumentException e){throw new LocalApiServer.BadRequest("Invalid settings");}
+        String previousAddress=prefs.getString("startUrl","");
+        boolean previousRecovery=prefs.getBoolean(VisRecoveryPolicy.ENABLED,false);
+        int previousSensitivity=prefs.getInt("cameraSensitivity",50);
+        WebDisplayPolicy.Settings previous=webDisplay;
+        SharedPreferences.Editor editor=prefs.edit();
+        for(java.util.Map.Entry<String,Object> entry:patch.entrySet()) {
+            String key=RemoteSettingsPolicy.preferenceKey(entry.getKey());
+            Object next=entry.getValue();
+            if(next instanceof Boolean)editor.putBoolean(key,(Boolean)next);
+            else if(next instanceof Integer)editor.putInt(key,(Integer)next);
+            else editor.putString(key,(String)next);
+        }
+        editor.apply();
+        String address=prefs.getString("startUrl","");
+        boolean addressChanged=NavigationPolicy.addressChanged(previousAddress,address);
+        if(addressChanged) {
+            pendingBootUrl=null;
+            resetVisRecovery(address);
+        } else if(previousRecovery!=prefs.getBoolean(VisRecoveryPolicy.ENABLED,false)) {
+            String current=web.getUrl();
+            resetVisRecovery(isWebUrl(current)?current:address);
+        }
+        WebDisplayPolicy.Settings next=readWebDisplay();
+        applyWebDisplay(previous,next);
+        if(addressChanged)web.loadUrl(address);
+        else if(WebDisplayPolicy.requiresReload(previous,next)&&isWebUrl(web.getUrl()))reloadDashboard();
+        refreshHomeButton();
+        if(previousSensitivity!=prefs.getInt("cameraSensitivity",50))refreshCamera();
+        if(!prefs.getBoolean(StartupPolicy.AUTO_START,false))BootReceiver.cancelNotification(this);
+        // Startup/fullscreen changes take effect next launch. Never request permissions remotely.
+    }
+
     private String execute(String payload) throws Exception {
         JSONObject command;
         try { command = new JSONObject(payload); }
@@ -1025,6 +1083,9 @@ public final class MainActivity extends Activity {
         String id = command.optString("command", "");
         Object value = command.opt("value");
         switch (id) {
+            case "settings.apply":
+                applyRemoteSettings(value);
+                break;
             case "display.blank":
                 if (!(value instanceof Boolean)) throw new LocalApiServer.BadRequest("Bad value");
                 setBlank((Boolean)value);

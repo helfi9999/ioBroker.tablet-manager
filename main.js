@@ -10,12 +10,13 @@ class TabletManagerAdapter extends Adapter {
         this.on('stateChange',(id,state)=>this.manager.stateChange(id,state).catch(()=>this.log.warn('State update failed')));
         this.on('fileChange',(id,fileName,size)=>this.manager.fileChange(id,fileName,size));
         this.on('message',async obj=>{
-            if (!obj?.callback || obj.command !== 'testConnections') return;
+            if (!obj?.callback || !['testConnections','readTabletSettings','applyTabletSettings'].includes(obj.command)) return;
             try {
-                const result = await this.manager.testConnections();
+                const result = obj.command==='testConnections'?await this.manager.testConnections():
+                    await this.manager.tabletSettings(obj.command==='applyTabletSettings');
                 this.sendTo(obj.from,obj.command,{result},obj.callback);
             } catch {
-                this.sendTo(obj.from,obj.command,{error:'Connection test failed'},obj.callback);
+                this.sendTo(obj.from,obj.command,{error:'Tablet Manager request failed'},obj.callback);
             }
         });
         this.on('unload',callback=>{

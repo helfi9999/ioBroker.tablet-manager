@@ -12,6 +12,18 @@ Scanne den QR-Code mit deinem Android-Tablet, um die aktuelle APK zu öffnen:
 2. App öffnen, eigene VIS-Adresse eintragen, lokale REST-Steuerung einschalten und IP-Adresse sowie individuellen API-Token im ioBroker-Adapter eintragen. Token privat halten. Jedes Tablet erhält ein eigenes Geräteprofil.
 3. Im Client unter **Updates** optional die automatische Prüfung aktivieren. Neue Versionen herunterladen und als Update bestätigen (bestehende App nicht deinstallieren).
 
+**0.3.5 – Entwicklungs- und Testversion (Alpha).** Android-Client 0.3.0 (versionCode 12). Optionale zentrale Tablet-Einstellungen.
+
+### Fernkonfiguration über ioBroker
+
+1. Aktualisiere die signierte App auf mindestens 0.3.0 (bestehende Signatur; die gespeicherten Werte und der Token bleiben erhalten).
+2. In der App unter Geräteeinstellungen einmal **Fernkonfiguration über ioBroker erlauben** einschalten und speichern. Die lokale REST-Steuerung muss aktiviert sein. Der Schalter ist bei Updates und Neuinstallationen zunächst aus, falls noch nicht gesetzt.
+3. In der Instanzkonfiguration unter **Tablet-Einstellungen** zuerst **Tablet-Einstellungen auslesen** wählen. Die bestätigten aktuellen Werte findest du unter Objekte → tablet-manager.0 → Gerätename → info (u. a. startUrl, cameraSensitivity und die bestehenden web-/Startoptionen). Nicht verbundene Geräte werden als nicht bestätigt gemeldet.
+4. Eine Zeile pro gewünschter Änderung anlegen, den exakten Gerätenamen und die Einstellung wählen, z. B. Startskalierung = 75. Für Schalter Ein/Aus, für Startskalierung 0 oder 10–300, Schriftgröße 50–200 und Kameraempfindlichkeit 1–100 eingeben. Die Zeile anhaken und speichern.
+5. Die Einstellungsdialoge auf dem Tablet schließen. Nach dem Speichern der Instanz **Gespeicherte Einstellungen übertragen** anklicken. Der Adapter prüft alle ausgewählten Zeilen vor der Übertragung, liest das Tablet frisch aus, sendet nur abweichende Werte je Gerät und bestätigt anschließend die erhaltenen Werte erneut. Haken nach erfolgreicher Übertragung entfernen und speichern, damit alte Aufträge nicht unbeabsichtigt erneut angewendet werden.
+
+Es gibt keine automatische Änderung beim Adapterstart oder nach Wiederverbindung. Nicht erreichbare, ältere oder lokal nicht freigegebene Clients werden übersprungen; bei unbestätigten Anfragen am Tablet bzw. über erneutes Auslesen prüfen, ob die Änderung bereits angekommen ist. Nur aktiv konfigurierte eigene Clients werden angesprochen, Fully Kiosk bleibt unverändert. Die VIS-Ansicht bleibt erhalten, außer wenn die Startadresse bewusst geändert wird. Änderungen der WebView-Layoutoptionen können die aktuelle Seite neu laden. Autostart und Vollbild beim Start folgen weiterhin Androids Regeln; erforderliche Benachrichtigungsberechtigungen müssen lokal erteilt werden. Token, REST-Freigabe, Kamera-Freigabe, API-Fernkonfiguration selbst und Berechtigungen sind nicht fernänderbar. Nur im geschützten WLAN verwenden.
+
 **0.3.4 – Entwicklungs- und Testversion (Alpha).** Fehlerkorrektur der VIS-Projektüberwachung. Der js-controller erwartet bei der Datei-An- und Abmeldung ein Optionsobjekt; dieses wird nun bei Promise- und Callback-API ausdrücklich übergeben. Neue Warnungen enthalten den gekürzten, bereinigten Fehlergrund. Der Android-Client bleibt bei Version 0.2.9 (versionCode 11); kein neues APK-Update erforderlich.
 
 **0.3.3 – Entwicklungs- und Testversion (Alpha).** Android-Client 0.2.9 (versionCode 11). Optionale automatische VIS-Wiederherstellung nach WLAN- und Webserver-Ausfällen.

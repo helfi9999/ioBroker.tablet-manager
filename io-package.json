@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.4",
+    "version": "0.3.5",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -40,6 +40,10 @@
       }
     ],
     "news": {
+      "0.3.5": {
+        "en": "Optional central settings for the own Android client",
+        "de": "Optionale zentrale Fernkonfiguration des eigenen Android-Clients"
+      },
       "0.3.4": {
         "en": "Fix js-controller file subscription options for VIS refresh; improve diagnostics",
         "de": "Optionsparameter der js-controller-Dateiüberwachung für VIS korrigiert; Fehlerdiagnose verbessert"
@@ -122,7 +126,8 @@
     "brightnessRules": [],
     "motionRules": [],
     "cameraPollSeconds": 3,
-    "visRefreshRules": []
+    "visRefreshRules": [],
+    "tabletSettings": []
   },
   "encryptedNative": [
     "credential1",

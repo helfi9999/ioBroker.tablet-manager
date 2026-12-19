@@ -50,7 +50,7 @@ jobs:
       - name: Test HTTP, frame analysis, local wake, startup, updates, navigation, web display and recovery
         run: |
           mkdir -p test-output
-          javac -d test-output app/src/main/java/de/tabletmanager/client/{LocalApiServer,FrameAnalyzer,LocalWakePolicy,TokenPolicy,StartupPolicy,UpdatePolicy,NavigationPolicy,WebDisplayPolicy,VisRecoveryPolicy,VisHealthProbe}.java test/{LocalApiServerTest,FrameAnalyzerTest,LocalWakePolicyTest,StartupPolicyTest,UpdatePolicyTest,NavigationPolicyTest,WebDisplayPolicyTest,VisRecoveryPolicyTest,VisHealthProbeTest}.java
+          javac -d test-output app/src/main/java/de/tabletmanager/client/{LocalApiServer,FrameAnalyzer,LocalWakePolicy,TokenPolicy,StartupPolicy,UpdatePolicy,NavigationPolicy,WebDisplayPolicy,VisRecoveryPolicy,VisHealthProbe,RemoteSettingsPolicy}.java test/{LocalApiServerTest,FrameAnalyzerTest,LocalWakePolicyTest,StartupPolicyTest,UpdatePolicyTest,NavigationPolicyTest,WebDisplayPolicyTest,VisRecoveryPolicyTest,VisHealthProbeTest,RemoteSettingsPolicyTest}.java
           java -cp test-output de.tabletmanager.client.LocalApiServerTest
           java -cp test-output de.tabletmanager.client.FrameAnalyzerTest
           java -cp test-output de.tabletmanager.client.LocalWakePolicyTest
@@ -60,6 +60,7 @@ jobs:
           java -cp test-output de.tabletmanager.client.WebDisplayPolicyTest
           java -cp test-output de.tabletmanager.client.VisRecoveryPolicyTest
           java -cp test-output de.tabletmanager.client.VisHealthProbeTest
+          java -cp test-output de.tabletmanager.client.RemoteSettingsPolicyTest
       - name: Assemble and verify signed APK
         id: apk
         shell: bash

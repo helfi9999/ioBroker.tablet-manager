@@ -940,6 +940,216 @@
         }
       }
     },
+    "tabletSettingsTab": {
+      "type": "panel",
+      "label": {
+        "en": "Tablet settings",
+        "de": "Tablet-Einstellungen"
+      },
+      "items": {
+        "_description": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Tablet Manager Client 0.3.0 or newer. Enable remote configuration locally in the app first. Read the actual settings into the info data points.",
+            "de": "Tablet Manager Client ab 0.3.0. Zuerst in der App die Fernkonfiguration erlauben. Die aktuellen Einstellungen werden in die info-Datenpunkte eingelesen."
+          }
+        },
+        "_read": {
+          "type": "sendTo",
+          "command": "readTabletSettings",
+          "label": {
+            "en": "Read tablet settings",
+            "de": "Tablet-Einstellungen auslesen"
+          },
+          "sm": 6,
+          "data": {},
+          "showProcess": true,
+          "timeout": 120000,
+          "variant": "contained",
+          "icon": "search"
+        },
+        "tabletSettings": {
+          "type": "table",
+          "label": {
+            "en": "Selected changes",
+            "de": "Ausgewählte Änderungen"
+          },
+          "sm": 12,
+          "items": [
+            {
+              "attr": "enabled",
+              "type": "checkbox",
+              "title": {
+                "en": "Apply",
+                "de": "Übertragen"
+              },
+              "default": false,
+              "width": 95
+            },
+            {
+              "attr": "device",
+              "type": "text",
+              "title": {
+                "en": "Exact device name",
+                "de": "Gerätename"
+              },
+              "default": "",
+              "width": 180
+            },
+            {
+              "attr": "setting",
+              "type": "select",
+              "title": {
+                "en": "Setting",
+                "de": "Einstellung"
+              },
+              "default": "webInitialScale",
+              "width": 320,
+              "options": [
+                {
+                  "value": "startUrl",
+                  "label": {
+                    "en": "VIS start address",
+                    "de": "VIS-Startadresse"
+                  }
+                },
+                {
+                  "value": "webInitialScale",
+                  "label": {
+                    "en": "Initial scale (%)",
+                    "de": "Startskalierung (%)"
+                  }
+                },
+                {
+                  "value": "webTextZoom",
+                  "label": {
+                    "en": "Text size (%)",
+                    "de": "Schriftgröße (%)"
+                  }
+                },
+                {
+                  "value": "webZoomEnabled",
+                  "label": {
+                    "en": "Pinch zoom",
+                    "de": "Fingerzoom"
+                  }
+                },
+                {
+                  "value": "webOverview",
+                  "label": {
+                    "en": "Overview mode",
+                    "de": "Übersichtsmodus"
+                  }
+                },
+                {
+                  "value": "webWideViewport",
+                  "label": {
+                    "en": "Wide viewport",
+                    "de": "Breiter Ansichtsbereich"
+                  }
+                },
+                {
+                  "value": "webDesktopMode",
+                  "label": {
+                    "en": "Desktop mode",
+                    "de": "Desktop-Ansicht"
+                  }
+                },
+                {
+                  "value": "webResetZoom",
+                  "label": {
+                    "en": "Reset zoom on page load",
+                    "de": "Zoom nach Seitenwechsel zurücksetzen"
+                  }
+                },
+                {
+                  "value": "webPositionLock",
+                  "label": {
+                    "en": "Lock VIS position",
+                    "de": "VIS-Position fixieren"
+                  }
+                },
+                {
+                  "value": "cameraSensitivity",
+                  "label": {
+                    "en": "Camera sensitivity",
+                    "de": "Kameraempfindlichkeit"
+                  }
+                },
+                {
+                  "value": "autoStartEnabled",
+                  "label": {
+                    "en": "Start after reboot",
+                    "de": "Autostart nach Neustart"
+                  }
+                },
+                {
+                  "value": "fullscreenOnStart",
+                  "label": {
+                    "en": "Fullscreen on start",
+                    "de": "Vollbild beim Start"
+                  }
+                },
+                {
+                  "value": "visRecoveryEnabled",
+                  "label": {
+                    "en": "Recover VIS after outage",
+                    "de": "VIS nach Ausfall wiederherstellen"
+                  }
+                }
+              ]
+            },
+            {
+              "attr": "value",
+              "type": "text",
+              "title": {
+                "en": "New value",
+                "de": "Neuer Wert"
+              },
+              "default": "",
+              "width": 320
+            }
+          ],
+          "showFirstAddOnTop": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "device"
+        },
+        "_values": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "One row per setting and tablet. Switches: on/off (or true/false). Scale: 0 = automatic, otherwise 10–300; text: 50–200; camera sensitivity: 1–100. Start address: full HTTP/HTTPS URL.",
+            "de": "Je Einstellung und Tablet eine Zeile. Schalter: Ein/Aus (oder true/false). Skalierung: 0 = automatisch, sonst 10–300; Schriftgröße: 50–200; Kameraempfindlichkeit: 1–100. Startadresse: vollständige HTTP-/HTTPS-Adresse."
+          }
+        },
+        "_applyHelp": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Save first. Only checked rows are applied when you press the button below, never on adapter start. Uncheck or remove rows after applying them. Offline clients are not retried. Close settings dialogs on tablets first.",
+            "de": "Zuerst speichern. Nur angehakte Zeilen werden über die folgende Schaltfläche übertragen, nie automatisch beim Adapterstart. Nach der Übertragung Haken entfernen oder Zeilen löschen und erneut speichern. Nicht erreichbare Tablets werden nicht später automatisch geändert. Einstellungsdialoge am Tablet vorher schließen."
+          }
+        },
+        "_apply": {
+          "type": "sendTo",
+          "command": "applyTabletSettings",
+          "label": {
+            "en": "Transfer saved selected settings",
+            "de": "Gespeicherte Einstellungen übertragen"
+          },
+          "sm": 6,
+          "data": {},
+          "showProcess": true,
+          "timeout": 120000,
+          "variant": "contained",
+          "icon": "send"
+        }
+      }
+    },
     "settingsTab": {
       "type": "panel",
       "label": {
