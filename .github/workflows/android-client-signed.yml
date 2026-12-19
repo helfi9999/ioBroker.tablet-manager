@@ -1,0 +1,60 @@
+name: Android Client APK (signiert)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    # Never make the persistent signing key available to a PR or untrusted branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-client
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '12266719'
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
+      - name: Test HTTP, frame analysis and local wake
+        run: |
+          mkdir -p test-output
+          javac -d test-output app/src/main/java/de/tabletmanager/client/{LocalApiServer,FrameAnalyzer,LocalWakePolicy,TokenPolicy}.java test/{LocalApiServerTest,FrameAnalyzerTest,LocalWakePolicyTest}.java
+          java -cp test-output de.tabletmanager.client.LocalApiServerTest
+          java -cp test-output de.tabletmanager.client.FrameAnalyzerTest
+          java -cp test-output de.tabletmanager.client.LocalWakePolicyTest
+      - name: Assemble and verify signed APK
+        shell: bash
+        env:
+          TM_KEYSTORE_BASE64: ${{ secrets.TABLET_MANAGER_KEYSTORE_BASE64 }}
+          TM_KEYSTORE_PASSWORD: ${{ secrets.TABLET_MANAGER_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$TM_KEYSTORE_BASE64" || -z "$TM_KEYSTORE_PASSWORD" ]]; then
+            echo "::error::Set the two Tablet Manager repository signing secrets first."
+            exit 1
+          fi
+          umask 077
+          export TM_KEYSTORE_FILE="$RUNNER_TEMP/tablet-manager-signing.p12"
+          trap 'rm -f -- "$TM_KEYSTORE_FILE"' EXIT
+          printf '%s' "$TM_KEYSTORE_BASE64" | base64 --decode > "$TM_KEYSTORE_FILE"
+          unset TM_KEYSTORE_BASE64
+          test -s "$TM_KEYSTORE_FILE"
+          gradle --no-daemon :app:assembleRelease
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tablet-Manager-Client-signed
+          path: android-client/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

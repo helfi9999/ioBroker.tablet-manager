@@ -22,8 +22,9 @@ public final class FrameAnalyzerTest {
         check(!a.analyze(brighter,320,240,3500).motion,"uniform exposure change is not motion");
         byte[] moved=brighter.clone();
         for(int y=0;y<240;y++)for(int x=0;x<100;x++)moved[y*320+x]=(byte)215;
-        check(a.analyze(moved,320,240,4000).motion,"localized change detects motion");
-        check(a.analyze(moved,320,240,10000).motion,"hold motion");
+        check(a.analyze(moved,320,240,4000).detectedNow,"localized change triggers fresh motion");
+        FrameAnalyzer.Reading held=a.analyze(moved,320,240,10000);
+        check(held.motion&&!held.detectedNow,"held motion is not a new local wake event");
         check(!a.analyze(moved,320,240,20000).motion,"hold expires");
         check(a.analyze(new byte[5],320,240,21000)==null,"invalid frame rejected");
         a.clear();

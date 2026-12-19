@@ -8,3 +8,10 @@ android-client/**/build/
 android-client/test-output/
 *.jks
 *.keystore
+
+# Never commit private Android signing material
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.base64

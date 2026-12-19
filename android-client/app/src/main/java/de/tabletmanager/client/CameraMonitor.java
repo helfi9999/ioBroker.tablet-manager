@@ -23,6 +23,8 @@ final class CameraMonitor {
         }
         boolean active() {return "active".equals(status);}
     }
+    interface MotionListener { void onMotion(long eventAt); }
+    private final MotionListener motionListener;
     private final HandlerThread thread=new HandlerThread("tablet-manager-camera");
     private final Handler worker;
     private volatile long generation;
@@ -36,7 +38,8 @@ final class CameraMonitor {
     private FrameAnalyzer analyzer;
     private long lastSample=-1;
 
-    CameraMonitor() {
+    CameraMonitor(MotionListener listener) {
+        motionListener=listener;
         thread.start();
         worker=new Handler(thread.getLooper());
     }
@@ -123,7 +126,12 @@ final class CameraMonitor {
                         lastSample=now;
                         FrameAnalyzer.Reading reading=analyzer.analyze(data,width,height,now);
                         if(reading==null) {snapshot=new Snapshot("invalidFrame");}
-                        else if(reading.ready) snapshot=new Snapshot("active",now,reading.brightness,reading.motion);
+                        else if(reading.ready) {
+                            snapshot=new Snapshot("active",now,reading.brightness,reading.motion);
+                            // The held motion flag is for ioBroker polling; local wake uses
+                            // a new frame-change event so stale motion cannot wake the display.
+                            if(reading.detectedNow&&current(id)&&motionListener!=null)motionListener.onMotion(now);
+                        }
                         else snapshot=new Snapshot("warmingUp",now,null,null);
                     }
                 } catch(RuntimeException e) {if(current(id))snapshot=new Snapshot("cameraError");}

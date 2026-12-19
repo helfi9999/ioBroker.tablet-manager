@@ -21,6 +21,7 @@ import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.view.Gravity;
@@ -53,7 +54,7 @@ import java.util.concurrent.TimeoutException;
 
 public final class MainActivity extends Activity {
     private static final int API_PORT = 8765;
-    private static final String VERSION = "0.2.0";
+    private static final String VERSION = "0.2.1";
     private static final int CAMERA_PERMISSION = 240;
     private SharedPreferences prefs;
     private String token;
@@ -68,6 +69,7 @@ public final class MainActivity extends Activity {
     private boolean ttsReady;
     private boolean settingsOpen;
     private boolean blanked;
+    private long blankedAt=-1;
     private int brightness = 60;
     private boolean fullscreen;
     private LocalApiServer api;
@@ -79,7 +81,7 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         prefs = getSharedPreferences("tablet-manager", MODE_PRIVATE);
         token = prefs.getString("token", "");
-        if (token.length() < 32) {
+        if (!TokenPolicy.valid(token)) {
             byte[] bytes = new byte[32];
             new SecureRandom().nextBytes(bytes);
             token = Base64.encodeToString(bytes, Base64.NO_WRAP | Base64.NO_PADDING | Base64.URL_SAFE);
@@ -87,7 +89,7 @@ public final class MainActivity extends Activity {
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         makeUi();
-        cameraMonitor = new CameraMonitor();
+        cameraMonitor = new CameraMonitor(eventAt -> runOnUiThread(() -> onCameraMotion(eventAt)));
         applyBrightness(Math.max(1, Math.min(100, prefs.getInt("brightness", 60))));
         tts = new TextToSpeech(this, status -> ttsReady = status == TextToSpeech.SUCCESS);
         String url = prefs.getString("startUrl", "");
@@ -211,6 +213,13 @@ public final class MainActivity extends Activity {
         cameraEnabled.setText("Frontkamera: Bewegung und relative Helligkeit");
         cameraEnabled.setChecked(prefs.getBoolean("cameraEnabled",false));
         content.addView(cameraEnabled);
+        Switch localWake = new Switch(this);
+        localWake.setText("Bei Bewegung direkt einblenden");
+        localWake.setChecked(prefs.getBoolean("localWakeEnabled",false));
+        localWake.setEnabled(cameraEnabled.isChecked());
+        cameraEnabled.setOnCheckedChangeListener((view,checked)->localWake.setEnabled(checked));
+        content.addView(localWake);
+        content.addView(text("Die App blendet ihre schwarze Anzeige bei neuer Bewegung direkt ein, ohne auf ioBroker zu warten. Kein Aufwecken des physischen Android-Displays.",13));
         content.addView(text("Die Frontkamera wird nur in der geöffneten App verwendet. Es werden keine Bilder, Videos oder Audiodaten gespeichert oder übertragen. Nur relative Helligkeit und Bewegung werden an ioBroker gemeldet. Die Kamera kann den Stromverbrauch erhöhen.",13));
         content.addView(text("Bewegungsempfindlichkeit (1–100)",15));
         SeekBar sensitivity = new SeekBar(this);
@@ -231,6 +240,13 @@ public final class MainActivity extends Activity {
         TextView secret = text(token, 14);
         secret.setTextIsSelectable(true);
         content.addView(secret);
+        content.addView(text("Vorhandenen API-Token übernehmen (optional)",15));
+        EditText replacement=new EditText(this);
+        replacement.setSingleLine(true);
+        replacement.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        replacement.setHint("Leer lassen: aktuellen Token behalten");
+        content.addView(replacement);
+        content.addView(text("Nur beim einmaligen Signaturwechsel oder einer bewussten Token-Änderung ausfüllen. Niemals an Dritte senden.",13));
         content.addView(button("Token kopieren", v -> {
             ClipboardManager cm = (ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Tablet Manager API-Token", token));
@@ -246,7 +262,18 @@ public final class MainActivity extends Activity {
                 url.setError("Gültige HTTP- oder HTTPS-Adresse eingeben");
                 return;
             }
+            String imported=replacement.getText().toString().trim();
+            if(!imported.isEmpty()&&!TokenPolicy.valid(imported)) {
+                replacement.setError("Token: 32–128 Zeichen (A–Z, a–z, 0–9, _ oder -)");
+                return;
+            }
+            boolean tokenChanged=!imported.isEmpty()&&!imported.equals(token);
+            if(tokenChanged) {
+                stopApi(); // invalidates any existing listener with the previous token
+                token=imported;
+            }
             prefs.edit().putString("startUrl", address).putBoolean("apiEnabled", enabled.isChecked())
+                .putString("token",token).putBoolean("localWakeEnabled",localWake.isChecked())
                 .putBoolean("cameraEnabled",cameraEnabled.isChecked()).putInt("cameraSensitivity",sensitivity.getProgress()+1).apply();
             if (isWebUrl(address)) web.loadUrl(address);
             if (enabled.isChecked()) startApi(); else stopApi();
@@ -399,7 +426,14 @@ public final class MainActivity extends Activity {
         getWindow().setAttributes(attrs);
         prefs.edit().putInt("brightness", value).apply();
     }
+    private void onCameraMotion(long eventAt) {
+        if(cameraMonitor==null||!cameraMonitor.snapshot().active())return;
+        if(LocalWakePolicy.shouldWake(prefs.getBoolean("localWakeEnabled",false),resumed,blanked,
+                blankedAt,eventAt,SystemClock.elapsedRealtime())) setBlank(false);
+    }
     private void setBlank(boolean value) {
+        if(value&&!blanked)blankedAt=SystemClock.elapsedRealtime();
+        else if(!value)blankedAt=-1;
         blanked = value;
         blank.setVisibility(value ? View.VISIBLE : View.GONE);
         applyBrightness(brightness);

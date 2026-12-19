@@ -831,6 +831,14 @@
             "en": "Camera mode requires the foreground app and local camera permission. No images are stored or transferred; only scene brightness and motion are reported. Camera motion can miss movement in darkness. It cannot wake a physically sleeping Android tablet.",
             "de": "Kamera benötigt die geöffnete App und lokale Kamerafreigabe. Keine Bildspeicherung oder Bildübertragung, nur relative Helligkeit und Bewegung. Bei Dunkelheit kann die Kamera Bewegung übersehen. Ein Tablet im echten Android-Ruhezustand wird nicht aufgeweckt."
           }
+        },
+        "_localWake": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Client 0.2.1: optionally enable direct camera wake in the app settings. The black app overlay then disappears on fresh motion without waiting for the ioBroker poll.",
+            "de": "Client 0.2.1: In der App optional „Bei Bewegung direkt einblenden“ einschalten. Die schwarze App-Überlagerung verschwindet dann bei neuer Bewegung direkt, ohne auf die ioBroker-Abfrage zu warten."
+          }
         }
       }
     },

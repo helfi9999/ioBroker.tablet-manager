@@ -20,8 +20,9 @@ final class FrameAnalyzer {
         final int brightness;
         final boolean motion;
         final boolean ready;
-        Reading(int brightness, boolean motion, boolean ready) {
-            this.brightness=brightness; this.motion=motion; this.ready=ready;
+        final boolean detectedNow;
+        Reading(int brightness, boolean motion, boolean ready, boolean detectedNow) {
+            this.brightness=brightness; this.motion=motion; this.ready=ready; this.detectedNow=detectedNow;
         }
     }
 
@@ -52,6 +53,7 @@ final class FrameAnalyzer {
         double level=Math.max(0,Math.min(100,(mean-16)*100/219));
         smooth=smooth<0?level:0.72*smooth+0.28*level;
         boolean ready=now-started>=WARMUP_MS && havePrevious;
+        boolean detectedNow=false;
         if (ready) {
             // Discount global exposure shifts; localized spatial changes indicate motion.
             double shift=(double)(total-previousTotal)/COUNT;
@@ -60,11 +62,11 @@ final class FrameAnalyzer {
             int changed=0;
             for(int i=0;i<COUNT;i++)
                 if(Math.abs(samples[i]-previous[i]-shift)>=pixelThreshold) changed++;
-            if (changed>=(int)Math.ceil(COUNT*fraction)) lastMotion=now;
+            if (changed>=(int)Math.ceil(COUNT*fraction)) { lastMotion=now; detectedNow=true; }
         }
         System.arraycopy(samples,0,previous,0,COUNT);
         havePrevious=true;
-        return new Reading((int)Math.round(smooth),ready&&lastMotion>=0&&now-lastMotion<=MOTION_HOLD_MS,ready);
+        return new Reading((int)Math.round(smooth),ready&&lastMotion>=0&&now-lastMotion<=MOTION_HOLD_MS,ready,detectedNow);
     }
     void clear() {
         Arrays.fill(previous,0);

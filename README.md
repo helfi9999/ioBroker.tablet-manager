@@ -1,5 +1,38 @@
 # Tablet Manager für ioBroker
 
+**0.2.4 – Entwicklungs- und Testversion (Alpha).** Neu: Android-Client 0.2.1 (versionCode 3), optionales direktes Einblenden der App bei neuer Kamera-Bewegung, lokales Übernehmen eines vorhandenen API-Tokens und dauerhaft signierbarer Release-Build. Adapter-Protokoll und bisherige Geräte- und Ladeeinstellungen bleiben kompatibel.
+
+## Direktes Einblenden
+
+In den App-Einstellungen bei aktivierter Frontkamera optional **Bei Bewegung direkt einblenden** einschalten. Die App reagiert auf eine neu erkannte Bildänderung direkt im UI, unabhängig vom REST-Polling. Nach Ausblenden werden zur Vermeidung von Fehlalarmen durch die Bildschirm-/Belichtungsänderung die ersten 750 ms ignoriert. Alte Bewegungshaltewerte lösen kein direktes Einblenden aus. Das Ziel ist schnellere Reaktion; tatsächliche Zeit hängt von Bildrate, Licht und Tablet ab. Die ioBroker-Regeln zum automatischen Ausblenden bleiben wie bisher verantwortlich. Dies ist nur die schwarze App-Überlagerung, nicht das physische Aufwecken eines ausgeschalteten Android-Displays. Bei abgeschaltetem Client oder inaktiver/fehlender Kamera gibt es keine direkte Reaktion.
+
+## Dauerhafte eigene APK-Signatur (einmalig)
+
+Ab jetzt für dauerhafte Installationen ausschließlich die APK aus **Android Client APK (signiert)** verwenden. Dieselbe Paket-ID `de.tabletmanager.client`, derselbe eigene Schlüssel und aufsteigender versionCode ermöglichen reguläre Updates mit `adb install -r` und erhalten die App-Einstellungen (VIS-Adresse, Token, REST-, Kamera- und Helligkeitseinstellungen). Nicht vor regulären Updates deinstallieren. Die frühere, zufällige Debug-Signatur lässt sich ohne den ursprünglichen privaten Debug-Schlüssel nicht übernehmen. Deshalb ist beim einmaligen Wechsel auf die dauerhafte APK noch eine Neuinstallation nötig. Vorher VIS-URL und bisherigen Token privat sichern. In der neuen App unter **Vorhandenen API-Token übernehmen (optional)** den früheren Token eingeben; dadurch muss das Zugangsprofil in ioBroker nicht geändert werden. VIS-URL und gewünschte Schalter beim einmaligen Wechsel wieder eintragen. Das Token-Feld leer lassen, wenn der aktuelle Token erhalten bleiben soll.
+
+### Signaturschlüssel außerhalb des Projektordners erzeugen
+
+Die folgenden Schritte sind einmalig vom Repo-Eigentümer auszuführen. Ein vorhandener Produktionsschlüssel darf nicht neu erzeugt/ersetzt werden. Java `keytool` muss lokal vorhanden sein.
+
+```bash
+umask 077
+mkdir -p "$HOME/.tablet-manager-signing"
+chmod 700 "$HOME/.tablet-manager-signing"
+keytool -genkeypair -storetype PKCS12 -keystore "$HOME/.tablet-manager-signing/tablet-manager.p12" -alias tablet-manager -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Tablet Manager"
+```
+
+Ein langes, eindeutiges Kennwort wählen; PKCS12 nutzt hier dasselbe Kennwort für Speicher und Schlüssel. Den Schlüssel und das Kennwort getrennt und sicher sichern. Nie in Git, Chat oder öffentliche Dateien hochladen. Der keystore ist nicht die APK; eine APK enthält nur den öffentlichen Signaturnachweis.
+
+Im GitHub-Repository unter Settings → Secrets and variables → Actions → New repository secret zwei Secrets anlegen:
+
+- `TABLET_MANAGER_KEYSTORE_BASE64`: Base64-Inhalt von `tablet-manager.p12`, ohne Zeilenumbrüche (z. B. lokal in PowerShell mit `[Convert]::ToBase64String([IO.File]::ReadAllBytes(...))` direkt in die Zwischenablage). Base64 allein verschlüsselt den Schlüssel nicht.
+- `TABLET_MANAGER_KEYSTORE_PASSWORD`: Kennwort des keystores.
+
+Der separate Workflow `.github/workflows/android-client-signed.yml` startet zunächst **manuell auf main** über Actions → Android Client APK (signiert) → Run workflow, erst nachdem beide Secrets vorhanden sind. Er testet HTTP, Kameraauswertung und lokale Wake-Policy, signiert den Release-Build auf dem Runner in einem temporären Verzeichnis, prüft die APK-Signatur und stellt das Artifact **Tablet-Manager-Client-signed** mit `app-release.apk` bereit. Der alte Debug-Workflow bleibt unverändert als Test-Rückfall, darf aber nicht für Updates der dauerhaft signierten App verwendet werden. Keine Pull-Request-Ausführung mit privaten Signierdaten. Den privaten Schlüssel niemals in Logs ausgeben. Den angezeigten öffentlichen SHA-256-Zertifikatfingerabdruck für spätere Release-Vergleiche notieren. Nur eigene, geprüfte Änderungen am main-Branch signieren. Die dauerhafte Nutzung hängt davon ab, dass der private Schlüssel nicht verloren oder kompromittiert wird.
+
+**Tests:** 36 Node.js-Tests und die Java-Tests für HTTP-Protokoll, FrameAnalyzer, LocalWakePolicy und Token-Validierung erfolgreich. Android-SDK-Build, signierter GitHub-Workflow sowie direkte Reaktionszeit auf Samsung sind noch zu verifizieren. 
+---
+
 **0.2.3 – Entwicklungs- und Testversion (Alpha).** Neu: Der eigene Tablet Manager Client 0.2.0 kann optional mit der Frontkamera lokale Helligkeit und Bewegung auswerten. Mindestversion Android 7.1 (API 25) bleibt unverändert. Für diese neue Funktion ist ein aktualisierter Android-Client nötig. Die übrigen Funktionen und die bisherigen externen ioBroker-Sensoren bleiben erhalten. App-Autostart und physisches Wecken eines schlafenden Android-Geräts sind nicht enthalten.
 
 ## Frontkamera einrichten
