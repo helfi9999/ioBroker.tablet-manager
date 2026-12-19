@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.3",
+    "version": "0.3.4",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -40,6 +40,10 @@
       }
     ],
     "news": {
+      "0.3.4": {
+        "en": "Fix js-controller file subscription options for VIS refresh; improve diagnostics",
+        "de": "Optionsparameter der js-controller-Dateiüberwachung für VIS korrigiert; Fehlerdiagnose verbessert"
+      },
       "0.3.3": {
         "en": "Android Client 0.2.9: optional automatic VIS recovery after WLAN or webserver outages",
         "de": "Android-Client 0.2.9: optionale automatische VIS-Wiederherstellung nach WLAN- oder Webserverausfällen"

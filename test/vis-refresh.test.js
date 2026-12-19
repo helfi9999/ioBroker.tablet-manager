@@ -2,7 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {normalizeConfig}=require('../lib/config');
-const {matchesVisRuntime,subscription}=require('../lib/vis-refresh');
+const {matchesVisRuntime,subscription,subscriptionError}=require('../lib/vis-refresh');
 const {TabletManager}=require('../lib/manager');
 const {DriverError}=require('../lib/drivers/fully');
 
@@ -46,13 +46,48 @@ test('VIS runtime match supports ordinary VIS-2 URLs and excludes editor or othe
     for(const bad of ['http://host/vis-2/?other#main','http://host/vis-2/edit.html?main','http://host/vis/index.html?main','http://host/','file:///vis-2/index.html?main','http://host/vis-2/?%ZZ',''])assert.equal(matchesVisRuntime(bad,'main'),false);
 });
 
-test('file subscription callback API fallback propagates errors',async()=>{
+test('file subscription callback API receives an options object before its callback',async()=>{
     let called;
-    const mock={subscribeForeignFiles(id,path,cb){called=[id,path];cb();},unsubscribeForeignFiles(id,path,cb){cb(new Error('fail'));}};
+    const mock={
+        subscribeForeignFiles(id,path,options,cb){assert.deepEqual(options,{});called=[id,path];cb();},
+        unsubscribeForeignFiles(id,path,options,cb){assert.deepEqual(options,{});cb(new Error('fail'));}
+    };
     await subscription(mock,'subscribe','vis-2.0','main/vis-views.json');
     assert.deepEqual(called,['vis-2.0','main/vis-views.json']);
-    await assert.rejects(subscription(mock,'unsubscribe','vis-2.0','main/vis-views.json'));
-    await assert.rejects(subscription({},'subscribe','vis-2.0','main/vis-views.json'));
+    await assert.rejects(subscription(mock,'unsubscribe','vis-2.0','main/vis-views.json'),/fail/);
+    await assert.rejects(subscription({},'subscribe','vis-2.0','main/vis-views.json'),/unavailable/);
+});
+
+test('file subscription Promise and Async APIs require a real options object on both calls',async()=>{
+    for(const suffix of ['', 'Async']) {
+        const calls=[];
+        const mock={};
+        for(const action of ['subscribe','unsubscribe']) {
+            mock[action+'ForeignFiles'+suffix]=async(id,path,options)=>{
+                if(!options||typeof options!=='object'||Array.isArray(options))
+                    throw new Error('Parameter "options" needs to be a real object');
+                assert.deepEqual(options,{});
+                calls.push([action,id,path]);
+            };
+        }
+        await subscription(mock,'subscribe','vis-2.0','main/vis-views.json');
+        await subscription(mock,'unsubscribe','vis-2.0','main/vis-views.json');
+        assert.deepEqual(calls,[
+            ['subscribe','vis-2.0','main/vis-views.json'],
+            ['unsubscribe','vis-2.0','main/vis-views.json']
+        ]);
+        mock['subscribeForeignFiles'+suffix]=async()=>{throw new Error('permission denied');};
+        await assert.rejects(subscription(mock,'subscribe','vis-2.0','main/vis-views.json'),/permission denied/);
+    }
+});
+
+test('subscription diagnostics preserve useful controller errors without credentials or log injection',()=>{
+    assert.match(subscriptionError(new Error('Parameter "options" needs to be a real object')),/options/);
+    assert.equal(subscriptionError(new Error('permission denied\nretry')),'permission denied retry');
+    const error=subscriptionError(new Error('redis://user:pass@localhost password=private token: private2'));
+    assert.ok(!error.includes('private')&&!error.includes('pass@'));
+    assert.ok(subscriptionError('x'.repeat(500)).length<=200);
+    assert.equal(subscriptionError({}),'unknown file subscription error');
 });
 
 function setup() {
@@ -62,8 +97,8 @@ function setup() {
         namespace:'tablet-manager.0',config,
         log:{info:s=>logs.push(s),warn:s=>logs.push(s)},
         async setStateAsync(){},async setObjectNotExistsAsync(){},subscribeStates(){},
-        async subscribeForeignFilesAsync(id,path){subs.push([id,path]);},
-        async unsubscribeForeignFilesAsync(id,path){unsubs.push([id,path]);},
+        async subscribeForeignFilesAsync(id,path,options){assert.deepEqual(options,{});subs.push([id,path]);},
+        async unsubscribeForeignFilesAsync(id,path,options){assert.deepEqual(options,{});unsubs.push([id,path]);},
     };
     const m=new TabletManager(a,{driverFactory:d=>({
         commands:new Set(['browser.reload']),
@@ -208,5 +243,5 @@ test('subscription failure does not stop device polling or enable unsolicited re
     m.fileChange('vis-2.0','main/vis-views.json',100);
     assert.equal(m.devices.get('Samsung').visRefresh.pending,false);
     assert.equal(commands.length,0);
-    assert.ok(logs.some(s=>s.includes('subscription failed')));
+    assert.ok(logs.some(s=>s.includes('subscription failed')&&s.includes('inaccessible')));
 });

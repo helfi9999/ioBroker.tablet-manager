@@ -12,6 +12,8 @@ Scanne den QR-Code mit deinem Android-Tablet, um die aktuelle APK zu öffnen:
 2. App öffnen, eigene VIS-Adresse eintragen, lokale REST-Steuerung einschalten und IP-Adresse sowie individuellen API-Token im ioBroker-Adapter eintragen. Token privat halten. Jedes Tablet erhält ein eigenes Geräteprofil.
 3. Im Client unter **Updates** optional die automatische Prüfung aktivieren. Neue Versionen herunterladen und als Update bestätigen (bestehende App nicht deinstallieren).
 
+**0.3.4 – Entwicklungs- und Testversion (Alpha).** Fehlerkorrektur der VIS-Projektüberwachung. Der js-controller erwartet bei der Datei-An- und Abmeldung ein Optionsobjekt; dieses wird nun bei Promise- und Callback-API ausdrücklich übergeben. Neue Warnungen enthalten den gekürzten, bereinigten Fehlergrund. Der Android-Client bleibt bei Version 0.2.9 (versionCode 11); kein neues APK-Update erforderlich.
+
 **0.3.3 – Entwicklungs- und Testversion (Alpha).** Android-Client 0.2.9 (versionCode 11). Optionale automatische VIS-Wiederherstellung nach WLAN- und Webserver-Ausfällen.
 
 ### VIS nach einem Ausfall automatisch wiederherstellen
