@@ -20,6 +20,8 @@ import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
@@ -54,8 +56,9 @@ import java.util.concurrent.TimeoutException;
 
 public final class MainActivity extends Activity {
     private static final int API_PORT = 8765;
-    private static final String VERSION = "0.2.1";
+    private static final String VERSION = "0.2.2";
     private static final int CAMERA_PERMISSION = 240;
+    private static final int BOOT_NOTIFICATION_PERMISSION = 241;
     private SharedPreferences prefs;
     private String token;
     private WebView web;
@@ -76,10 +79,22 @@ public final class MainActivity extends Activity {
     private InetAddress boundAddress;
     private boolean resumed;
     private int apiGeneration;
+    private boolean apiStarting;
+    private InetAddress startingAddress;
+    private String pendingBootUrl;
+    private boolean requestBootNotification;
+    private final Handler networkHandler=new Handler(Looper.getMainLooper());
+    private final Runnable networkWatch=new Runnable() {
+        @Override public void run() {
+            if(!resumed)return;
+            retryConnectivity();
+            networkHandler.postDelayed(this,5000L);
+        }
+    };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        prefs = getSharedPreferences("tablet-manager", MODE_PRIVATE);
+        prefs = getSharedPreferences(StartupPolicy.PREFS_NAME, MODE_PRIVATE);
         token = prefs.getString("token", "");
         if (!TokenPolicy.valid(token)) {
             byte[] bytes = new byte[32];
@@ -89,11 +104,18 @@ public final class MainActivity extends Activity {
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         makeUi();
+        if(prefs.getBoolean(StartupPolicy.FULLSCREEN,false))setFullscreen(true);
         cameraMonitor = new CameraMonitor(eventAt -> runOnUiThread(() -> onCameraMotion(eventAt)));
         applyBrightness(Math.max(1, Math.min(100, prefs.getInt("brightness", 60))));
         tts = new TextToSpeech(this, status -> ttsReady = status == TextToSpeech.SUCCESS);
         String url = prefs.getString("startUrl", "");
-        if (isWebUrl(url)) web.loadUrl(url);
+        if (isWebUrl(url)) {
+            boolean fromBoot=getIntent()!=null&&getIntent().getBooleanExtra(StartupPolicy.FROM_BOOT,false);
+            if(StartupPolicy.waitForWifi(fromBoot,wifiAddress()!=null)) {
+                pendingBootUrl=url;
+                web.loadDataWithBaseURL(null,"<html><body style='background:#f5f7fb;color:#143962;font-family:sans-serif;padding:32px'><h2>Tablet Manager</h2><p>Warte auf WLAN …</p></body></html>","text/html","UTF-8",null);
+            } else web.loadUrl(url);
+        }
         else web.loadDataWithBaseURL(null, "<html><body style='background:#f5f7fb;color:#143962;font-family:sans-serif;padding:32px'><h2>Tablet Manager Client</h2><p>Öffne Einstellungen und gib die URL deiner ioBroker-Visualisierung ein.</p></body></html>", "text/html", "UTF-8", null);
     }
 
@@ -205,6 +227,18 @@ public final class MainActivity extends Activity {
         url.setHint("http://iobroker:8082/...");
         url.setText(prefs.getString("startUrl",""));
         content.addView(url);
+        Switch bootStart=new Switch(this);
+        bootStart.setText("Nach Tablet-Neustart starten");
+        bootStart.setChecked(prefs.getBoolean(StartupPolicy.AUTO_START,false));
+        content.addView(bootStart);
+        content.addView(text(StartupPolicy.directLaunch(Build.VERSION.SDK_INT)
+            ?"Auf Android 7–9 versucht die App nach dem Entsperren automatisch zu starten. Je nach Hersteller kann eine Start-Benachrichtigung als Rückfall erscheinen."
+            :"Android 10 und neuer: Nach dem Neustart erscheint bei erlaubten Benachrichtigungen ein Hinweis zum Antippen; Android beschränkt einen direkten Hintergrundstart.",13));
+        Switch startFullscreen=new Switch(this);
+        startFullscreen.setText("Beim App-Start im Vollbild öffnen");
+        startFullscreen.setChecked(prefs.getBoolean(StartupPolicy.FULLSCREEN,false));
+        content.addView(startFullscreen);
+        content.addView(text("Die Vollbild-Einstellung gilt beim nächsten App-Start. Mit der Zurück-Taste kannst du Vollbild verlassen.",13));
         Switch enabled = new Switch(this);
         enabled.setText("Lokale REST-Steuerung erlauben");
         enabled.setChecked(prefs.getBoolean("apiEnabled", false));
@@ -272,16 +306,26 @@ public final class MainActivity extends Activity {
                 stopApi(); // invalidates any existing listener with the previous token
                 token=imported;
             }
-            prefs.edit().putString("startUrl", address).putBoolean("apiEnabled", enabled.isChecked())
+            boolean bootWasEnabled=prefs.getBoolean(StartupPolicy.AUTO_START,false);
+            prefs.edit().putBoolean(StartupPolicy.AUTO_START,bootStart.isChecked())
+                .putBoolean(StartupPolicy.FULLSCREEN,startFullscreen.isChecked())
+                .putString("startUrl", address).putBoolean("apiEnabled", enabled.isChecked())
                 .putString("token",token).putBoolean("localWakeEnabled",localWake.isChecked())
                 .putBoolean("cameraEnabled",cameraEnabled.isChecked()).putInt("cameraSensitivity",sensitivity.getProgress()+1).apply();
+            pendingBootUrl=null; // user entered or confirmed a new start address
             if (isWebUrl(address)) web.loadUrl(address);
+            if(!bootStart.isChecked())BootReceiver.cancelNotification(this);
+            requestBootNotification=bootStart.isChecked()&&!bootWasEnabled&&Build.VERSION.SDK_INT>=33&&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED;
             if (enabled.isChecked()) startApi(); else stopApi();
             dialog.dismiss();
             if (cameraEnabled.isChecked() && checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED) {
                 refreshCamera();
                 requestPermissions(new String[]{Manifest.permission.CAMERA},CAMERA_PERMISSION);
-            } else refreshCamera();
+            } else {
+                refreshCamera();
+                maybeRequestBootNotification();
+            }
         }));
         dialog.show();
     }
@@ -307,11 +351,14 @@ public final class MainActivity extends Activity {
         if (!resumed) return;
         InetAddress address = wifiAddress();
         if (api != null && address != null && address.equals(boundAddress)) return;
+        if (apiStarting && address != null && address.equals(startingAddress)) return;
         stopApi();
         if (address == null) {
             statusLabel.setText("REST-Steuerung aus: privates WLAN nicht verfügbar");
             return;
         }
+        apiStarting=true;
+        startingAddress=address;
         final int generation = apiGeneration;
         final String secret = token;
         statusLabel.setText("REST-Steuerung wird gestartet …");
@@ -331,6 +378,8 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (!resumed || generation != apiGeneration) listener.close();
                     else {
+                        apiStarting=false;
+                        startingAddress=null;
                         api = listener;
                         boundAddress = address;
                         statusLabel.setText("REST-Steuerung aktiv · " + address.getHostAddress() + ":" + API_PORT);
@@ -338,8 +387,11 @@ public final class MainActivity extends Activity {
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> {
-                    if (generation == apiGeneration)
+                    if (generation == apiGeneration) {
+                        apiStarting=false;
+                        startingAddress=null;
                         statusLabel.setText("REST-Steuerung konnte nicht gestartet werden (Port/WLAN prüfen)");
+                    }
                 });
             }
         }, "tablet-manager-listener-setup").start();
@@ -347,6 +399,8 @@ public final class MainActivity extends Activity {
 
     private void stopApi() {
         apiGeneration++;
+        apiStarting=false;
+        startingAddress=null;
         if (api != null) api.close();
         api = null;
         boundAddress = null;
@@ -361,12 +415,32 @@ public final class MainActivity extends Activity {
         cameraIndicator.setVisibility(enabled&&granted?View.VISIBLE:View.GONE);
     }
 
+    private void maybeRequestBootNotification() {
+        if(!requestBootNotification||Build.VERSION.SDK_INT<33)return;
+        requestBootNotification=false;
+        if(checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},BOOT_NOTIFICATION_PERMISSION);
+    }
+
+    private void retryConnectivity() {
+        if(!resumed||prefs==null)return;
+        if(pendingBootUrl!=null&&wifiAddress()!=null) {
+            String address=pendingBootUrl;
+            pendingBootUrl=null;
+            if(isWebUrl(address))web.loadUrl(address);
+        }
+        if(prefs.getBoolean("apiEnabled",false))startApi();
+    }
+
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) {
         super.onRequestPermissionsResult(code,permissions,results);
         if(code==CAMERA_PERMISSION) {
             if(results.length==0||results[0]!=PackageManager.PERMISSION_GRANTED)
                 Toast.makeText(this,"Keine Kamera-Freigabe – Kamera-Automatik pausiert",Toast.LENGTH_LONG).show();
             refreshCamera();
+            maybeRequestBootNotification();
+        } else if(code==BOOT_NOTIFICATION_PERMISSION&&(results.length==0||results[0]!=PackageManager.PERMISSION_GRANTED)) {
+            Toast.makeText(this,"Start-Hinweis benötigt Benachrichtigungen. In Android-Einstellungen freigeben, falls gewünscht.",Toast.LENGTH_LONG).show();
         }
     }
 
@@ -374,18 +448,23 @@ public final class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         refreshCamera();
-        if (prefs != null && prefs.getBoolean("apiEnabled", false)) startApi();
+        BootReceiver.cancelNotification(this);
+        networkHandler.removeCallbacks(networkWatch);
+        retryConnectivity();
+        networkHandler.postDelayed(networkWatch,5000L);
     }
 
     @Override protected void onPause() {
         super.onPause();
         // Alpha: deliberately do not offer device control once the client is no longer foreground.
         resumed = false;
+        networkHandler.removeCallbacks(networkWatch);
         refreshCamera();
         stopApi();
     }
 
     @Override protected void onDestroy() {
+        networkHandler.removeCallbacks(networkWatch);
         if(cameraMonitor!=null)cameraMonitor.close();
         stopApi();
         if (tts != null) { tts.stop(); tts.shutdown(); }
@@ -452,6 +531,11 @@ public final class MainActivity extends Activity {
         data.put("model", Build.MODEL);
         data.put("appVersion", VERSION);
         data.put("androidVersion", Build.VERSION.RELEASE);
+        boolean autoStart=prefs.getBoolean(StartupPolicy.AUTO_START,false);
+        data.put("autoStartEnabled",autoStart);
+        data.put("autoStartMode",StartupPolicy.mode(autoStart,Build.VERSION.SDK_INT,BootReceiver.notificationsAllowed(this)));
+        data.put("fullscreenOnStart",prefs.getBoolean(StartupPolicy.FULLSCREEN,false));
+        data.put("fullscreen",fullscreen);
         data.put("brightness", brightness);
         data.put("blanked", blanked);
         CameraMonitor.Snapshot camera = cameraMonitor.snapshot();

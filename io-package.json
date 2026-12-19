@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.2.5",
+    "version": "0.2.6",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -40,6 +40,10 @@
       }
     ],
     "news": {
+      "0.2.6": {
+        "en": "Android Client 0.2.2: opt-in startup after reboot, fullscreen on launch and WLAN recovery",
+        "de": "Android-Client 0.2.2: optionaler Start nach Neustart, Vollbild beim Start und WLAN-Wiederverbindung"
+      },
       "0.2.5": {
         "en": "Fix Admin socket selection filter",
         "de": "Admin-Filter der Steckdosenauswahl korrigiert"

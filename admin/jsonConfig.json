@@ -894,6 +894,14 @@
             "en": "Only tablets with active camera motion automation use the faster interval; ordinary polling is used otherwise.",
             "de": "Nur Tablets mit aktiver Kamera-Bewegungsautomatik werden schneller abgefragt. Ansonsten gilt das normale Abfrageintervall."
           }
+        },
+        "_startup": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.",
+            "de": "Client 0.2.2: Autostart nach Neustart und Vollbild beim App-Start lokal am Tablet einstellen. Android 10+ nutzt eine Start-Benachrichtigung zum Antippen; Android 7–9 versuchen den direkten Start. Status unter info verfügbar."
+          }
         }
       }
     }

@@ -1,5 +1,29 @@
 # Tablet Manager für ioBroker
 
+**0.2.6 – Entwicklungs- und Testversion (Alpha).** Neu: Android-Client 0.2.2 (versionCode 4) mit optionalem Start nach Tablet-Neustart und Vollbild beim App-Start. Die Admin-Filterkorrektur 0.2.5 bleibt erhalten. Kamera, Ladeautomatik und bisherige Treiber bleiben kompatibel.
+
+## Start nach Neustart / Vollbild
+
+Am Tablet in den App-Einstellungen:
+- **Nach Tablet-Neustart starten**: standardmäßig aus. Nur bei bewusster lokaler Aktivierung. Auf Android 7–9 versucht der Client beim vollständigen Systemstart nach der Benutzerentsperrung die Aktivität zu öffnen. Falls der Hersteller dies verhindert, kann ein Start-Hinweis in den Benachrichtigungen dienen. Auf Android 10 und neuer erfolgt der Start wegen Androids Beschränkung für Aktivitäten aus dem Hintergrund über eine antippbare Benachrichtigung; kein Umgehen der Systemsperre. Android 13+ erfordert dafür die lokal erteilte Benachrichtigungsberechtigung. Ein ausgeschaltetes, gesperrtes oder zwangsbeendetes Gerät bzw. Herstellereinstellungen können den Start verhindern.
+- **Beim App-Start im Vollbild öffnen**: unabhängig einstellbar, standardmäßig aus. Gilt beim nächsten Öffnen einer neuen App-Aktivität. Mit der Zurück-Taste kann Vollbild verlassen werden. Kein erzwungener Kiosk-Modus.
+- Bei Start aus dem Boot-Hinweis oder direkt nach Boot wartet die App auf eine private WLAN-Verbindung, wenn diese noch nicht vorhanden ist, und lädt dann die gespeicherte VIS-Adresse. Die geöffnete App prüft alle fünf Sekunden ihre lokale REST-Verbindung und startet die API neu, wenn WLAN wieder verfügbar ist oder sich die WLAN-IP geändert hat. Nicht erreichbarer VIS-Webserver kann weiterhin eine Ladefehlermeldung verursachen; bei Wiederverbindung wird nicht beliebig eine gerade geöffnete Webansicht neu geladen.
+- Kamera und REST-API bleiben wie vorher nur in der geöffneten App aktiv; keine Hintergrundaufzeichnung, kein Aufheben des Android-Sperrbildschirms.
+
+Neue rein diagnostische Client-Datenpunkte unter `tablet-manager.0.<Gerät>.info`: `autoStartEnabled`, `autoStartMode` (`off`, `direct`, `notification`, `notificationBlocked`), `fullscreenOnStart`, `fullscreen`. Bei älteren Client-Versionen fehlen diese Werte. Fully Kiosk wird nicht geändert.
+
+## Reguläres Update der bereits dauerhaft signierten APK
+
+1. Adapter-Update entpacken, `npm test` (38 Tests), committen und nach GitHub pushen.
+2. **Android Client APK (signiert)** manuell auf `main` starten. Unveränderten privaten Signaturschlüssel in den bestehenden Secrets verwenden. Der Workflow testet zusätzlich die reine Java-Startup-Policy.
+3. Das signierte Artifact **Tablet-Manager-Client-signed** aus dem neuen Lauf herunterladen und in einen neuen Ordner entpacken. Zertifikatfingerabdruck mit dem früheren signierten Build vergleichen. 
+4. Beim Samsung, auf dem bereits die dauerhaft signierte Version installiert ist: `adb install -r <neue app-release.apk>`. **Nicht deinstallieren.** Bei Installation mit demselben Paketnamen und demselben Signaturschlüssel bleiben VIS-Adresse, API-Token, Kamera-/REST-Einstellungen und sonstige App-Daten normalerweise unverändert. Kein neuer Token nötig. Bei Signaturfehler abbrechen und die APK/den Schlüssel prüfen.
+5. Adapter über GitHub aktualisieren. App öffnen, Startadresse und bisherige ioBroker-Verbindung überprüfen. Autostart und Vollbild optional aktivieren, danach Tablet normal neu starten und gegebenenfalls entsperren. Prüfen, ob App, VIS, Internet/WLAN (lokales Netz) und Datenpunkte wieder verfügbar sind.
+
+**Tests:** 38 Node.js-Tests und Java-Tests für HTTP, FrameAnalyzer, LocalWakePolicy, TokenPolicy und StartupPolicy erfolgreich. Android-SDK-Build, regulärer Signatur-Update-Test mit bestehender Installation und realer Tablet-Neustart müssen auf GitHub und Samsung noch verifiziert werden.
+
+---
+
 **0.2.4 – Entwicklungs- und Testversion (Alpha).** Neu: Android-Client 0.2.1 (versionCode 3), optionales direktes Einblenden der App bei neuer Kamera-Bewegung, lokales Übernehmen eines vorhandenen API-Tokens und dauerhaft signierbarer Release-Build. Adapter-Protokoll und bisherige Geräte- und Ladeeinstellungen bleiben kompatibel.
 
 ## Direktes Einblenden
