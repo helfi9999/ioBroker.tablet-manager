@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.5",
+    "version": "0.3.6",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -36,10 +36,14 @@
     ],
     "globalDependencies": [
       {
-        "admin": ">=7.0.0"
+        "admin": ">=7.1.0"
       }
     ],
     "news": {
+      "0.3.6": {
+        "en": "Display current tablet settings directly in Admin after reading; refresh overview after transfer",
+        "de": "Aktuelle Tablet-Einstellungen nach dem Auslesen direkt im Admin anzeigen; Übersicht nach Übertragung aktualisieren"
+      },
       "0.3.5": {
         "en": "Optional central settings for the own Android client",
         "de": "Optionale zentrale Fernkonfiguration des eigenen Android-Clients"
@@ -175,6 +179,22 @@
         "read": true,
         "write": false,
         "def": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.tabletSettingsView",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Tablet settings overview",
+          "de": "Übersicht der ausgelesenen Tablet-Einstellungen"
+        },
+        "type": "string",
+        "role": "html",
+        "read": true,
+        "write": false,
+        "def": "<p>Bitte Tablet-Einstellungen auslesen.</p>"
       },
       "native": {}
     }

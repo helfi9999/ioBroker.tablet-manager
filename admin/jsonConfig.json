@@ -951,8 +951,8 @@
           "type": "staticText",
           "sm": 12,
           "text": {
-            "en": "Tablet Manager Client 0.3.0 or newer. Enable remote configuration locally in the app first. Read the actual settings into the info data points.",
-            "de": "Tablet Manager Client ab 0.3.0. Zuerst in der App die Fernkonfiguration erlauben. Die aktuellen Einstellungen werden in die info-Datenpunkte eingelesen."
+            "en": "Tablet Manager Client 0.3.0 or newer. Read to display the actual values below. To change settings, enable remote configuration locally in the app first.",
+            "de": "Tablet Manager Client ab 0.3.0. Beim Auslesen erscheinen die aktuellen Werte direkt hier. Zum Ändern muss die Fernkonfiguration in der App erlaubt sein."
           }
         },
         "_read": {
@@ -968,6 +968,20 @@
           "timeout": 120000,
           "variant": "contained",
           "icon": "search"
+        },
+        "_currentSettings": {
+          "type": "state",
+          "oid": "info.tabletSettingsView",
+          "control": "html",
+          "readOnly": true,
+          "label": {
+            "en": "Current settings",
+            "de": "Aktuelle Einstellungen"
+          },
+          "sm": 12,
+          "newLine": true,
+          "narrow": true,
+          "addColon": false
         },
         "tabletSettings": {
           "type": "table",

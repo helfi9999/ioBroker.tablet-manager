@@ -12,13 +12,15 @@ Scanne den QR-Code mit deinem Android-Tablet, um die aktuelle APK zu öffnen:
 2. App öffnen, eigene VIS-Adresse eintragen, lokale REST-Steuerung einschalten und IP-Adresse sowie individuellen API-Token im ioBroker-Adapter eintragen. Token privat halten. Jedes Tablet erhält ein eigenes Geräteprofil.
 3. Im Client unter **Updates** optional die automatische Prüfung aktivieren. Neue Versionen herunterladen und als Update bestätigen (bestehende App nicht deinstallieren).
 
+**0.3.6 – Entwicklungs- und Testversion (Alpha).** Die ausgelesenen Einstellungen stehen direkt im Reiter **Tablet-Einstellungen** als Vergleichstabelle für die aktiven eigenen Clients. Jede Spalte zeigt den Gerätenamen, den Status und den Zeitpunkt der letzten Abfrage (Serverzeit). Nicht erreichbare oder ältere Geräte und fehlende Werte werden deutlich gekennzeichnet. Die Übersicht wird nach dem Auslesen und nach einer Übertragung aktualisiert; bloßes Auslesen verändert weder die App noch die gespeicherten Änderungszeilen. Zusätzlich bleiben die info-Datenpunkte verfügbar. Für die Anzeige wird Admin ab 7.1.0 benötigt. Android-Client unverändert bei 0.3.0 (versionCode 12), kein APK-Update erforderlich.
+
 **0.3.5 – Entwicklungs- und Testversion (Alpha).** Android-Client 0.3.0 (versionCode 12). Optionale zentrale Tablet-Einstellungen.
 
 ### Fernkonfiguration über ioBroker
 
 1. Aktualisiere die signierte App auf mindestens 0.3.0 (bestehende Signatur; die gespeicherten Werte und der Token bleiben erhalten).
 2. In der App unter Geräteeinstellungen einmal **Fernkonfiguration über ioBroker erlauben** einschalten und speichern. Die lokale REST-Steuerung muss aktiviert sein. Der Schalter ist bei Updates und Neuinstallationen zunächst aus, falls noch nicht gesetzt.
-3. In der Instanzkonfiguration unter **Tablet-Einstellungen** zuerst **Tablet-Einstellungen auslesen** wählen. Die bestätigten aktuellen Werte findest du unter Objekte → tablet-manager.0 → Gerätename → info (u. a. startUrl, cameraSensitivity und die bestehenden web-/Startoptionen). Nicht verbundene Geräte werden als nicht bestätigt gemeldet.
+3. In der Instanzkonfiguration unter **Tablet-Einstellungen** zuerst **Tablet-Einstellungen auslesen** wählen. Die bestätigten aktuellen Werte findest du direkt in der Übersicht des Reiters (ab 0.3.6) und zusätzlich unter Objekte → tablet-manager.0 → Gerätename → info (u. a. startUrl, cameraSensitivity und die bestehenden web-/Startoptionen). Nicht verbundene Geräte werden als nicht bestätigt gemeldet.
 4. Eine Zeile pro gewünschter Änderung anlegen, den exakten Gerätenamen und die Einstellung wählen, z. B. Startskalierung = 75. Für Schalter Ein/Aus, für Startskalierung 0 oder 10–300, Schriftgröße 50–200 und Kameraempfindlichkeit 1–100 eingeben. Die Zeile anhaken und speichern.
 5. Die Einstellungsdialoge auf dem Tablet schließen. Nach dem Speichern der Instanz **Gespeicherte Einstellungen übertragen** anklicken. Der Adapter prüft alle ausgewählten Zeilen vor der Übertragung, liest das Tablet frisch aus, sendet nur abweichende Werte je Gerät und bestätigt anschließend die erhaltenen Werte erneut. Haken nach erfolgreicher Übertragung entfernen und speichern, damit alte Aufträge nicht unbeabsichtigt erneut angewendet werden.
 

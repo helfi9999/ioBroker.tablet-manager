@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {collectPatches,validatePatch}=require('../lib/tablet-settings');
+const {collectPatches,validatePatch,settingsReport}=require('../lib/tablet-settings');
 const {ClientDriver,normalizeInfo}=require('../lib/drivers/client');
 const {TabletManager}=require('../lib/manager');
 const token='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789token';
@@ -66,9 +66,20 @@ test('manager settings: read first, skip offline and unapproved, apply only chan
     assert.match(await m.tabletSettings(),/Aktuelle Werte/);
     assert.deepEqual(writes,[]);
     assert.equal(states.get('Samsung.info.startUrl'),'http://example.org/vis-2/#main');
+    const firstReport=states.get('info.tabletSettingsView');
+    assert.match(firstReport,/<table/);
+    assert.match(firstReport,/Samsung/);
+    assert.match(firstReport,/Teclast/);
+    assert.match(firstReport,/50 %/);
+    assert.match(firstReport,/25 %/);
+    assert.match(firstReport,/Fernkonfiguration gesperrt/);
+    assert.doesNotMatch(firstReport,/Fully/);
+    assert.equal(adapter.config.tabletSettings[0].value,'75');
     assert.match(await m.tabletSettings(true),/Samsung: 1 Änderung\(en\) bestätigt.*Teclast: Fernkonfiguration/);
     assert.deepEqual(writes,[['Samsung',{webInitialScale:75}]]);
     assert.equal(states.get('Samsung.info.webInitialScale'),75);
+    assert.match(states.get('info.tabletSettingsView'),/75 %/);
+    assert.doesNotMatch(states.get('info.tabletSettingsView'),/>50 %</);
     assert.equal(statuses.Samsung['info.cameraSensitivity'],60);
     assert.match(await m.tabletSettings(true),/0 Änderung/);
     assert.equal(writes.length,1);
@@ -78,13 +89,43 @@ test('manager settings: read first, skip offline and unapproved, apply only chan
     adapter.config.tabletSettings=[row('Teclast','webInitialScale','90')];
     statuses.Teclast=null;
     assert.match(await m.tabletSettings(true),/nicht bestätigt/);
+    const failedReport=states.get('info.tabletSettingsView');
+    assert.match(failedReport,/Anfrage nicht bestätigt/);
+    assert.doesNotMatch(failedReport,/>25 %</);
+    assert.match(failedReport,/>75 %</);
     assert.equal(writes.length,1);
     statuses.Teclast={'info.webInitialScale':25};
     assert.match(await m.tabletSettings(true),/Client-Update erforderlich/);
+    assert.match(states.get('info.tabletSettingsView'),/Client-Update erforderlich/);
     assert.equal(writes.length,1);
     statuses.Teclast={'info.remoteSettingsAllowed':true,'info.webInitialScale':25};
     m.devices.get('Teclast').driver.applySettings=async()=>{};
     assert.match(await m.tabletSettings(true),/nicht vollständig bestätigt/);
     m.stopping=true;
     assert.match(await m.tabletSettings(true),/nicht bereit/);
+});
+
+
+test('settings overview uses read-only Admin state, escapes dynamic HTML and distinguishes unset values',()=>{
+    const device={id:'evil',name:'<img src=x onerror=alert(1)>',driver:'client'};
+    const overview=settingsReport([device],new Map([['evil',{
+        status:'Fernkonfiguration erlaubt',at:1700000000000,
+        values:{startUrl:'http://example.org/?x=<svg>&y=1',webInitialScale:0,webPositionLock:false,webZoomEnabled:true}
+    }]]));
+    assert.match(overview,/&lt;img src=x onerror=alert\(1\)&gt;/);
+    assert.match(overview,/&lt;svg&gt;&amp;y=1/);
+    assert.doesNotMatch(overview,/<img|<svg|<script/);
+    assert.match(overview,/0 % \(automatisch\)/);
+    assert.match(overview,/>Aus</);
+    assert.match(overview,/>Ein</);
+    assert.match(overview,/>—</);
+    assert.match(settingsReport([device],new Map()),/Noch nicht ausgelesen/);
+    assert.match(settingsReport([],new Map()),/Keine aktiven/);
+    const config=require('../admin/jsonConfig.json').items.tabletSettingsTab.items;
+    const object=require('../io-package.json').instanceObjects.find(o=>o._id===config._currentSettings.oid);
+    assert.equal(config._currentSettings.type,'state');
+    assert.equal(config._currentSettings.control,'html');
+    assert.equal(config._currentSettings.readOnly,true);
+    assert.equal(object.common.write,false);
+    assert.equal(object.common.read,true);
 });
