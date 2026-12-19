@@ -448,9 +448,9 @@
               "default": "",
               "width": 370,
               "customFilter": {
+                "type": "state",
                 "common": {
-                  "type": "boolean",
-                  "write": true
+                  "type": "boolean"
                 }
               }
             },

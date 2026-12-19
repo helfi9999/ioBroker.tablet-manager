@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.2.4",
+    "version": "0.2.5",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -40,6 +40,10 @@
       }
     ],
     "news": {
+      "0.2.5": {
+        "en": "Fix Admin socket selection filter",
+        "de": "Admin-Filter der Steckdosenauswahl korrigiert"
+      },
       "0.2.4": {
         "en": "Android Client 0.2.1: optional local camera wake, token import and persistent signing workflow",
         "de": "Android-Client 0.2.1: optional direktes Einblenden bei Kamera-Bewegung, Token-Übernahme und dauerhafter Signatur-Workflow"
