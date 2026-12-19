@@ -56,12 +56,15 @@ import java.util.concurrent.TimeoutException;
 
 public final class MainActivity extends Activity {
     private static final int API_PORT = 8765;
-    private static final String VERSION = "0.2.4";
+    private static final String VERSION = "0.2.6";
     private static final int CAMERA_PERMISSION = 240;
     private static final int BOOT_NOTIFICATION_PERMISSION = 241;
     private SharedPreferences prefs;
     private String token;
     private WebView web;
+    private WebDisplayPolicy.Settings webDisplay;
+    private String originalUserAgent;
+    private boolean webDisplayDialogOpen;
     private LinearLayout toolbar;
     private FrameLayout root;
     private View blank;
@@ -171,6 +174,7 @@ public final class MainActivity extends Activity {
         homeButton.setContentDescription("Gespeicherte VIS-Startseite öffnen");
         refreshHomeButton();
         statusRow.addView(homeButton);
+        statusRow.addView(button("Darstellung",v -> showWebDisplay()));
         toolbar.addView(statusRow);
         page.addView(toolbar, new LinearLayout.LayoutParams(-1, -2));
 
@@ -185,7 +189,15 @@ public final class MainActivity extends Activity {
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         ws.setJavaScriptCanOpenWindowsAutomatically(false);
         ws.setSupportMultipleWindows(false);
+        originalUserAgent=ws.getUserAgentString();
+        WebDisplayPolicy.Settings initial=readWebDisplay();
+        applyWebDisplay(null,initial);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap favicon) {
+                super.onPageStarted(view,url,favicon);
+                // Only full main-document navigation triggers this callback, not VIS hash routes.
+                if(webDisplay!=null&&webDisplay.reset&&isWebUrl(url))view.setInitialScale(webDisplay.initialScale);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !isWebUrl(request.getUrl().toString());
             }
@@ -241,6 +253,120 @@ public final class MainActivity extends Activity {
         if(!isWebUrl(address))return;
         pendingBootUrl=null;
         web.loadUrl(address);
+    }
+
+    private WebDisplayPolicy.Settings readWebDisplay() {
+        WebDisplayPolicy.Settings d=WebDisplayPolicy.defaults();
+        int scale=prefs.getInt("webInitialScale",d.initialScale);
+        int font=prefs.getInt("webTextZoom",d.textZoom);
+        return new WebDisplayPolicy.Settings(prefs.getBoolean("webZoomEnabled",d.zoom),
+            prefs.getBoolean("webOverview",d.overview),prefs.getBoolean("webWideViewport",d.wide),
+            WebDisplayPolicy.validScale(scale)?scale:d.initialScale,WebDisplayPolicy.validText(font)?font:d.textZoom,
+            prefs.getBoolean("webDesktopMode",d.desktop),prefs.getBoolean("webResetZoom",d.reset));
+    }
+
+    private void applyWebDisplay(WebDisplayPolicy.Settings previous,WebDisplayPolicy.Settings next) {
+        WebSettings ws=web.getSettings();
+        // Keep all existing navigation, network and WebView security restrictions intact.
+        webDisplay=next;
+        if(previous==null||previous.zoom!=next.zoom) {
+            ws.setSupportZoom(next.zoom);
+            ws.setBuiltInZoomControls(next.zoom);
+            ws.setDisplayZoomControls(false);
+        }
+        if(previous==null||previous.wide!=next.wide)ws.setUseWideViewPort(next.wide);
+        if(previous==null||previous.overview!=next.overview)ws.setLoadWithOverviewMode(next.overview);
+        if(previous==null||previous.textZoom!=next.textZoom)ws.setTextZoom(next.textZoom);
+        if(WebDisplayPolicy.initialScaleChanged(previous,next))web.setInitialScale(next.initialScale);
+        if(previous==null||previous.desktop!=next.desktop) {
+            String ua=WebDisplayPolicy.userAgent(originalUserAgent,next.desktop);
+            if(ua!=null&&!ua.equals(ws.getUserAgentString()))ws.setUserAgentString(ua);
+        }
+    }
+
+    private Switch addDisplaySwitch(LinearLayout content,String title,String description,boolean checked) {
+        Switch sw=new Switch(this);
+        sw.setText(title);sw.setChecked(checked);
+        content.addView(sw);
+        content.addView(text(description,13));
+        return sw;
+    }
+
+    private EditText addDisplayNumber(LinearLayout content,String title,String description,int value) {
+        content.addView(text(title,15));
+        EditText field=new EditText(this);
+        field.setSingleLine(true);
+        field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        field.setText(Integer.toString(value));
+        content.addView(field);
+        content.addView(text(description,13));
+        return field;
+    }
+
+    private static int displayNumber(EditText field) {
+        try{return Integer.parseInt(field.getText().toString().trim());}
+        catch(NumberFormatException e){return -1;}
+    }
+
+    private void showWebDisplay() {
+        if(webDisplayDialogOpen||settingsOpen)return;
+        webDisplayDialogOpen=true;
+        WebDisplayPolicy.Settings current=webDisplay;
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout content=new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(22),dp(10),dp(22),dp(12));
+        scroll.addView(content);
+        Switch zoom=addDisplaySwitch(content,"Fingerzoom ermöglichen",
+            "Mit zwei Fingern zoomen, soweit die VIS und WebView dies unterstützen.",current.zoom);
+        Switch overview=addDisplaySwitch(content,"An Bildschirmbreite anpassen",
+            "Übersichtsmodus für breite Webseiten. Am besten mit weitem Ansichtsbereich und Startskalierung 0.",current.overview);
+        Switch wide=addDisplaySwitch(content,"Weiter Ansichtsbereich",
+            "HTML-Viewport verwenden oder eine breite Webseite darstellen.",current.wide);
+        EditText scale=addDisplayNumber(content,"Startskalierung (%)",
+            "0 = WebView-Automatik; 10–300 % = anfängliche Seitenskalierung. Zum Beispiel 20 %.",current.initialScale);
+        EditText font=addDisplayNumber(content,"Schriftgröße (%)",
+            "50–200 %. 100 % ist die normale Schriftgröße; unabhängig von der Seitenskalierung.",current.textZoom);
+        Switch desktop=addDisplaySwitch(content,"Desktop-Ansicht anfordern",
+            "Die Webseite erhält eine Desktop-Browserkennung; responsive Webseiten können dennoch mobil bleiben.",current.desktop);
+        Switch reset=addDisplaySwitch(content,"Startzoom bei neuem Seitenaufruf",
+            "Experimentell: Startskalierung beim Laden eines neuen Dokuments erneut anwenden. VIS-Ansichtswechsel per # zählen nicht dazu.",current.reset);
+        content.addView(text("Alle Werte gelten nur für dieses Tablet und werden gespeichert. Layoutänderungen laden die gerade angezeigte Seite erneut. Die VIS-Webseite und die Android-WebView-Version können die Zoomwirkung begrenzen.",13));
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("VIS-Darstellung").setView(scroll)
+            .setNegativeButton("Abbrechen",null).setNeutralButton("Standardwerte",null)
+            .setPositiveButton("Speichern",null).create();
+        dialog.setOnDismissListener(d -> webDisplayDialogOpen=false);
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                WebDisplayPolicy.Settings def=WebDisplayPolicy.defaults();
+                zoom.setChecked(def.zoom);overview.setChecked(def.overview);wide.setChecked(def.wide);
+                scale.setText(Integer.toString(def.initialScale));font.setText(Integer.toString(def.textZoom));
+                desktop.setChecked(def.desktop);reset.setChecked(def.reset);
+                scale.setError(null);font.setError(null);
+            });
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                int newScale=displayNumber(scale),newText=displayNumber(font);
+                if(!WebDisplayPolicy.validScale(newScale)) {
+                    scale.setError("0 oder 10–300 eingeben");scale.requestFocus();return;
+                }
+                if(!WebDisplayPolicy.validText(newText)) {
+                    font.setError("50–200 eingeben");font.requestFocus();return;
+                }
+                WebDisplayPolicy.Settings next=new WebDisplayPolicy.Settings(zoom.isChecked(),overview.isChecked(),wide.isChecked(),
+                    newScale,newText,desktop.isChecked(),reset.isChecked());
+                WebDisplayPolicy.Settings previous=webDisplay;
+                boolean reload=WebDisplayPolicy.requiresReload(previous,next);
+                String page=web.getUrl();
+                prefs.edit().putBoolean("webZoomEnabled",next.zoom).putBoolean("webOverview",next.overview)
+                    .putBoolean("webWideViewport",next.wide).putInt("webInitialScale",next.initialScale)
+                    .putInt("webTextZoom",next.textZoom).putBoolean("webDesktopMode",next.desktop)
+                    .putBoolean("webResetZoom",next.reset).apply();
+                applyWebDisplay(previous,next);
+                dialog.dismiss();
+                if(reload&&isWebUrl(page))web.reload();
+            });
+        });
+        dialog.show();
     }
 
     private void settings() {
@@ -673,6 +799,13 @@ public final class MainActivity extends Activity {
         data.put("model", Build.MODEL);
         data.put("appVersion", VERSION);
         data.put("androidVersion", Build.VERSION.RELEASE);
+        data.put("webZoomEnabled",webDisplay.zoom);
+        data.put("webOverview",webDisplay.overview);
+        data.put("webWideViewport",webDisplay.wide);
+        data.put("webInitialScale",webDisplay.initialScale);
+        data.put("webTextZoom",webDisplay.textZoom);
+        data.put("webDesktopMode",webDisplay.desktop);
+        data.put("webResetZoom",webDisplay.reset);
         data.put("updateAutoCheck",prefs.getBoolean(AUTO_UPDATE_CHECK,false));
         data.put("updateCheckStatus",updateStatus);
         data.put("latestAppVersion",latestVersion==null?"":latestVersion);

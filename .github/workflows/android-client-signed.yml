@@ -1,5 +1,10 @@
 name: Android Client APK (signiert)
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'android-client/**'
+      - '.github/workflows/android-client-signed.yml'
   workflow_dispatch:
     inputs:
       publish_release:
@@ -22,6 +27,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test ioBroker adapter
+        run: npm --prefix .. test
+      - name: Test release safety (simulated, no network/token)
+        run: bash test/PublishReleaseTest.sh
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -34,16 +47,17 @@ jobs:
           cmdline-tools-version: '12266719'
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
-      - name: Test HTTP, frame analysis, local wake, startup, updates and navigation
+      - name: Test HTTP, frame analysis, local wake, startup, updates, navigation and web display
         run: |
           mkdir -p test-output
-          javac -d test-output app/src/main/java/de/tabletmanager/client/{LocalApiServer,FrameAnalyzer,LocalWakePolicy,TokenPolicy,StartupPolicy,UpdatePolicy,NavigationPolicy}.java test/{LocalApiServerTest,FrameAnalyzerTest,LocalWakePolicyTest,StartupPolicyTest,UpdatePolicyTest,NavigationPolicyTest}.java
+          javac -d test-output app/src/main/java/de/tabletmanager/client/{LocalApiServer,FrameAnalyzer,LocalWakePolicy,TokenPolicy,StartupPolicy,UpdatePolicy,NavigationPolicy,WebDisplayPolicy}.java test/{LocalApiServerTest,FrameAnalyzerTest,LocalWakePolicyTest,StartupPolicyTest,UpdatePolicyTest,NavigationPolicyTest,WebDisplayPolicyTest}.java
           java -cp test-output de.tabletmanager.client.LocalApiServerTest
           java -cp test-output de.tabletmanager.client.FrameAnalyzerTest
           java -cp test-output de.tabletmanager.client.LocalWakePolicyTest
           java -cp test-output de.tabletmanager.client.StartupPolicyTest
           java -cp test-output de.tabletmanager.client.UpdatePolicyTest
           java -cp test-output de.tabletmanager.client.NavigationPolicyTest
+          java -cp test-output de.tabletmanager.client.WebDisplayPolicyTest
       - name: Assemble and verify signed APK
         id: apk
         shell: bash
@@ -80,7 +94,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.ref == 'refs/heads/main' && inputs.publish_release == true
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_release == true)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -88,6 +102,9 @@ jobs:
       group: tablet-manager-client-publish
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: Tablet-Manager-Client-signed
@@ -98,19 +115,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.build.outputs.client_version }}
         shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$VERSION" =~ ^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ ]]
-          tag="client-v$VERSION"
-          # Never replace a released APK or reuse a tag with an unknown commit.
-          status=0
-          git ls-remote --exit-code --tags "https://github.com/$GH_REPO.git" "refs/tags/$tag" >/dev/null || status=$?
-          if [[ "$status" != 2 ]]; then
-            echo "::error::Release tag exists or tag lookup failed. Do not overwrite versions."
-            exit 1
-          fi
-          test -s release-apk/app-release.apk
-          mv release-apk/app-release.apk release-apk/Tablet-Manager-Client.apk
-          gh release create "$tag" release-apk/Tablet-Manager-Client.apk \
-            --target "$GITHUB_SHA" --latest --title "Tablet Manager Client $VERSION" \
-            --notes "Signierte Android-APK (Android 7.1+). Vorhandene App nicht deinstallieren. Installation als Update nur mit identischer App-Signatur. Details siehe README."
+        run: bash android-client/scripts/publish-client-release.sh release-apk/app-release.apk

@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.2.8",
+    "version": "0.3.0",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -40,6 +40,14 @@
       }
     ],
     "news": {
+      "0.3.0": {
+        "en": "Android Client 0.2.6: per-device web rendering settings, page and font scaling, desktop view and optional pinch zoom",
+        "de": "Android-Client 0.2.6: individuelle VIS-Darstellung, Seiten- und Schriftskalierung, Desktop-Ansicht und optionaler Fingerzoom"
+      },
+      "0.2.9": {
+        "en": "Automatic signed Client releases on main push, QR download in README and release safety checks",
+        "de": "Automatische signierte Client-Releases beim Push auf main, Download-QR-Code in README und Prüfungen vor Veröffentlichung"
+      },
       "0.2.8": {
         "en": "Android Client 0.2.4: keep current VIS view when saving unchanged start address, add explicit home button",
         "de": "Android-Client 0.2.4: aktuelle VIS-Ansicht beim Speichern unveränderter Startadresse beibehalten, Startseiten-Schaltfläche"

@@ -1,5 +1,47 @@
 # Tablet Manager für ioBroker
 
+## Android-App installieren
+
+**[Aktuelle signierte APK herunterladen](https://github.com/helfi9999/ioBroker.tablet-manager/releases/latest/download/Tablet-Manager-Client.apk)** · [Alle Releases](https://github.com/helfi9999/ioBroker.tablet-manager/releases)
+
+Scanne den QR-Code mit deinem Android-Tablet, um die aktuelle APK zu öffnen:
+
+[<img src="docs/Tablet-Manager-Download-QR.png" alt="QR-Code zum Download des Tablet Manager Clients" width="220">](https://github.com/helfi9999/ioBroker.tablet-manager/releases/latest/download/Tablet-Manager-Client.apk)
+
+1. Android 7.1 oder neuer: APK herunterladen, über Downloads öffnen und die Installation bestätigen. Falls erforderlich die Installation aus der verwendeten Quelle vorübergehend zulassen.
+2. App öffnen, eigene VIS-Adresse eintragen, lokale REST-Steuerung einschalten und IP-Adresse sowie individuellen API-Token im ioBroker-Adapter eintragen. Token privat halten. Jedes Tablet erhält ein eigenes Geräteprofil.
+3. Im Client unter **Updates** optional die automatische Prüfung aktivieren. Neue Versionen herunterladen und als Update bestätigen (bestehende App nicht deinstallieren).
+
+**0.3.0 – Entwicklungs- und Testversion (Alpha).** Android-Client 0.2.6 (versionCode 8). Individuelle native WebView-Darstellung pro Tablet, einschließlich Startskalierung bis 300 %, Schriftgröße, Desktop-Anforderung und Fingerzoom. Der automatische Release-Workflow und der Download-QR-Code aus 0.2.9 sind enthalten.
+
+### VIS-Darstellung einstellen
+
+Vollbild mit Zurück verlassen und in der unteren Werkzeugleiste **Darstellung** öffnen. Alle Einstellungen sind lokal im Tablet Manager gespeichert und unabhängig pro Gerät. Sie verändern weder das VIS-Projekt noch dessen Dateien.
+
+| Einstellung | Bedeutung | Standard |
+|---|---|---|
+| Fingerzoom ermöglichen | Native Zoom-Gesten der Android-WebView, wenn unterstützt | Aus |
+| An Bildschirmbreite anpassen | WebView-Übersichtsmodus, bei weiten Webseiten; mit Startskalierung 0 kombinieren | Aus |
+| Weiter Ansichtsbereich | HTML-Viewport-Metatag bzw. weiter Layout-Viewport | Aus |
+| Startskalierung (%) | 0 = vom WebView berechnet; sonst 10–300 %, gilt als Anfangswert | 0 |
+| Schriftgröße (%) | Nur Text-Zoom, unabhängig vom Seitenmaßstab; 50–200 % | 100 |
+| Desktop-Ansicht anfordern | Desktop-User-Agent mit vorhandener Chromium-Version | Aus |
+| Startzoom bei neuem Seitenaufruf | Experimentell erneutes Anwenden der Startskalierung bei vollständigem Hauptdokument-Ladevorgang | Aus |
+
+**Beispiele:** Automatisches Anpassen: weiter Ansichtsbereich und An Bildschirmbreite anpassen aktivieren, Startskalierung 0, Text 100. Manuelle Darstellung wie bei einem älteren Dashboard: weiter Ansichtsbereich aktivieren und mit 20 %, 50 % oder 100 % testen. Bei Bedarf Fingerzoom und Desktop-Ansicht einschalten. **Standardwerte** stellt die ursprünglichen Einstellungen im Dialog wieder her; anschließend **Speichern**.
+
+Die native Android-WebView verarbeitet die VIS wie bisher; keine Javascript-Injektion oder CSS-Manipulation. Einstellungen für Viewport, Übersicht, Startskalierung und Desktop-User-Agent laden beim Speichern die aktuelle VIS-Seite erneut; unveränderte Einstellungen sowie reine Schrift-, Fingerzoom- oder Reset-Änderungen lösen keinen expliziten Reload aus. Die normale Startseitenlogik, Kamera, lokale API und HTTPS-Prüfung bleiben unverändert. Native WebView- und Webseitenbeschränkungen können die tatsächliche Skalierung begrenzen; 20 % bedeuten den nativen anfänglichen Zoomwert, nicht exakt 20 % der physischen Bildschirmgröße. Beim experimentellen Reset wird die Startskalierung beim Laden eines Hauptdokuments erneut gesetzt; reine SPA-/Hash-Navigation löst keinen vollständigen Seitenaufruf aus. Fingerzoom kann durch die VIS blockiert werden; der Desktop-User-Agent erzwingt keine feste Desktop-Auflösung.
+
+Neue nur lesbare Client-Datenpunkte unter `tablet-manager.0.<Gerät>.info`: `webZoomEnabled`, `webOverview`, `webWideViewport`, `webInitialScale`, `webTextZoom`, `webDesktopMode`, `webResetZoom`. Sie melden gespeicherte Einstellungen, nicht den tatsächlich gemessenen aktuellen Zoom. Fully wird nicht verändert.
+
+**0.2.9 – Entwicklungs- und Testversion (Alpha).** Client 0.2.5 (versionCode 7). Die neue Client-Versionsnummer dient der Prüfung der automatisierten Veröffentlichung; die Funktionen der App sind unverändert gegenüber 0.2.4.
+
+### Automatische APK-Veröffentlichung
+
+Seit 0.2.9 startet der signierte Workflow bei einem Push auf main mit Änderungen am Android-Client oder am signierten Workflow automatisch. Er führt die Adapter-Tests, simulierte Release-Prüfungen, die Java-Tests und den signierten Android-Build aus. Nur nach Erfolg wird eine noch nicht veröffentlichte Client-Version aus dem tatsächlich gebauten APK-Paket publiziert (`client-v0.2.5` bzw. aktuelle Client-Version). Bereits vollständig veröffentlichte Tags werden unverändert übersprungen; unvollständige Tags/Releases oder fehlgeschlagene Abfragen stoppen den Publish-Job. Eine ältere Version als ein bereits existierender Client-Tag wird nicht erneut als Latest veröffentlicht. Es werden ausschließlich Pushes auf main und bewusst ausgelöste manuelle Builds auf main akzeptiert; keine Signier-Secrets für Pull Requests. Der Publish-Job hat lediglich Schreibrecht auf Repository-Inhalte und erhält die APK als Artifact, nicht den Signaturschlüssel.
+
+Änderungen ausschließlich am Adapter, README oder anderen Dateien außerhalb der Android-Pfade lösen keine APK-Veröffentlichung aus. Android-Client-Version und versionCode bei jedem neuen Client-Release erhöhen. Ein manuell gestarteter signierter Workflow ohne publish_release bleibt als Test-Build verfügbar. Wenn Automatik für einen späteren Client-Build noch nicht gewünscht ist, die Änderung nicht auf main pushen. Das öffentliche Latest-Release sollte eine Client-APK enthalten (weitere, reine Adapter-Releases nicht als Latest markieren), da QR-Code und Direktlink auf diese Datei zeigen.
+
 **0.2.8 – Entwicklungs- und Testversion (Alpha).** Android-Client 0.2.4 (versionCode 6). Einstellungen speichern ohne unnötige VIS-Navigation; explizite Schaltfläche **Startseite öffnen**.
 
 ## VIS-Startadresse und Navigation
@@ -41,7 +83,7 @@ Unter `tablet-manager.0.<Gerätename>.info` (alle lesend, nur eigener Client):
 
 Werte gelten nur bei erreichbarem Gerät und entsprechendem Prüfstatus. Bei älteren Client-Versionen fehlen die Zusatzinformationen. Die verbleibenden Treiber und die Lade-/Displayautomatik bleiben unverändert.
 
-### Für den Maintainer: signierte APK veröffentlichen
+### Für den Maintainer: signierte APK veröffentlichen (manueller Ablauf bis 0.2.8)
 
 1. Adapter-/App-Quellcode mit erhöhten Adapter- und Client-Versionen sowie monoton steigendem Client-versionCode committen und auf `main` pushen. `npm test` vorab ausführen.
 2. Unter Actions den bestehenden Workflow **Android Client APK (signiert)** manuell starten, Branch main. Das neue Kontrollkästchen `publish_release` standardmäßig **aus** lassen: Dadurch laufen Tests und Signatur-Build wie bisher, ohne öffentlichen Release.
@@ -49,7 +91,7 @@ Werte gelten nur bei erreichbarem Gerät und entsprechendem Prüfstatus. Bei äl
 4. Erst nach erfolgreichem Test denselben Workflow bei unverändertem Commit mit `publish_release` **an** starten. Der separate Publish-Job erhält nur Schreibrecht für Repository-Inhalte, nicht die Signier-Secrets. Er veröffentlicht die APK unter einem neuen Tag `client-v0.2.3` (bzw. der aktuellen Client-Version) mit der festen Datei `Tablet-Manager-Client.apk`. Vorhandene Tags werden nicht überschrieben; bei einem unvollständigen Release erst dessen Zustand in GitHub manuell überprüfen.
 5. Nun kann die APK ohne GitHub-Login aus dem öffentlichen Releases-Bereich heruntergeladen werden. Die App erkennt eine neuere veröffentlichte Version bei der nächsten manuellen/automatischen Prüfung, nicht schon beim Push des Quellcodes. Eine bereits installierte 0.2.3 meldet nach Veröffentlichung von 0.2.3 **current**; ein echtes Update von 0.2.3 auf eine spätere Version muss noch am Gerät getestet werden.
 
-Die dauerhafte APK-Signatur erfolgt weiter mit den vorhandenen Repository-Secrets. Keine neuen Geheimnisse, kein Einchecken des privaten Schlüssels und kein automatisches Veröffentlichen bei Push. Keine Google-Play-Veröffentlichung; Play-Anbindung wäre ein eigener späterer Schritt.
+Die dauerhafte APK-Signatur erfolgt weiter mit den vorhandenen Repository-Secrets. Keine neuen Geheimnisse, kein Einchecken des privaten Schlüssels. Ab 0.2.9 automatische Veröffentlichung bei passenden Pushes auf main; siehe oben. Keine Google-Play-Veröffentlichung; Play-Anbindung wäre ein eigener späterer Schritt.
 
 **0.2.6 – Entwicklungs- und Testversion (Alpha).** Neu: Android-Client 0.2.2 (versionCode 4) mit optionalem Start nach Tablet-Neustart und Vollbild beim App-Start. Die Admin-Filterkorrektur 0.2.5 bleibt erhalten. Kamera, Ladeautomatik und bisherige Treiber bleiben kompatibel.
 
