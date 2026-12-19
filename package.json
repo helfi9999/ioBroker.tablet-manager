@@ -1,0 +1,14 @@
+{
+  "name": "iobroker.tablet-manager",
+  "version": "0.1.0",
+  "description": "Extensible local tablet management for ioBroker",
+  "author": "Tablet Manager contributors",
+  "license": "MIT",
+  "main": "main.js",
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "dependencies": { "@iobroker/adapter-core": "^3.4.3" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "files": ["admin", "lib", "main.js", "io-package.json", "README.md", "LICENSE"],
+  "keywords": ["iobroker", "adapter", "tablet", "fully-kiosk", "smart-home"]
+}

@@ -1,0 +1,396 @@
+{
+  "type": "tabs",
+  "items": {
+    "devicesTab": {
+      "type": "panel",
+      "label": {
+        "en": "Devices",
+        "de": "Geräte"
+      },
+      "items": {
+        "_desc": {
+          "type": "staticText",
+          "text": {
+            "en": "Add your tablets. Assign each device a credential profile from the Credentials tab.",
+            "de": "Füge Tablets hinzu. Weise jedem Gerät ein Zugangsprofil aus dem Reiter Zugangsdaten zu."
+          },
+          "sm": 12
+        },
+        "devices": {
+          "type": "table",
+          "label": {
+            "en": "Tablets",
+            "de": "Tablets"
+          },
+          "sm": 12,
+          "items": [
+            {
+              "attr": "enabled",
+              "type": "checkbox",
+              "title": {
+                "en": "Enabled",
+                "de": "Aktiv"
+              },
+              "default": true,
+              "width": 80
+            },
+            {
+              "attr": "name",
+              "type": "text",
+              "title": {
+                "en": "Device name",
+                "de": "Gerätename"
+              },
+              "default": "",
+              "width": 160
+            },
+            {
+              "attr": "driver",
+              "type": "select",
+              "title": {
+                "en": "Driver",
+                "de": "Treiber"
+              },
+              "default": "fully",
+              "options": [
+                {
+                  "value": "fully",
+                  "label": {
+                    "en": "Fully Kiosk",
+                    "de": "Fully Kiosk"
+                  }
+                }
+              ],
+              "width": 140
+            },
+            {
+              "attr": "host",
+              "type": "text",
+              "title": {
+                "en": "IP / hostname",
+                "de": "IP / Hostname"
+              },
+              "default": "",
+              "width": 180
+            },
+            {
+              "attr": "port",
+              "type": "number",
+              "title": {
+                "en": "Port",
+                "de": "Port"
+              },
+              "default": 2323,
+              "min": 1,
+              "max": 65535,
+              "width": 85
+            },
+            {
+              "attr": "protocol",
+              "type": "select",
+              "title": {
+                "en": "Protocol",
+                "de": "Protokoll"
+              },
+              "default": "http",
+              "options": [
+                {
+                  "value": "http",
+                  "label": {
+                    "en": "HTTP",
+                    "de": "HTTP"
+                  }
+                },
+                {
+                  "value": "https",
+                  "label": {
+                    "en": "HTTPS",
+                    "de": "HTTPS"
+                  }
+                }
+              ],
+              "width": 100
+            },
+            {
+              "attr": "api",
+              "type": "select",
+              "title": {
+                "en": "API mode",
+                "de": "API-Modus"
+              },
+              "default": "legacy",
+              "options": [
+                {
+                  "value": "legacy",
+                  "label": {
+                    "en": "Classic",
+                    "de": "Klassisch"
+                  }
+                },
+                {
+                  "value": "path",
+                  "label": {
+                    "en": "Modern",
+                    "de": "Modern"
+                  }
+                }
+              ],
+              "width": 120
+            },
+            {
+              "attr": "auth",
+              "type": "select",
+              "title": {
+                "en": "Authentication",
+                "de": "Anmeldung"
+              },
+              "default": "password",
+              "options": [
+                {
+                  "value": "password",
+                  "label": {
+                    "en": "Password",
+                    "de": "Passwort"
+                  }
+                },
+                {
+                  "value": "token",
+                  "label": {
+                    "en": "API token",
+                    "de": "API-Token"
+                  }
+                }
+              ],
+              "width": 125
+            },
+            {
+              "attr": "profile",
+              "type": "select",
+              "title": {
+                "en": "Credentials",
+                "de": "Zugangsdaten"
+              },
+              "default": "1",
+              "options": [
+                {
+                  "value": "1",
+                  "label": {
+                    "en": "Profile 1",
+                    "de": "Profil 1"
+                  }
+                },
+                {
+                  "value": "2",
+                  "label": {
+                    "en": "Profile 2",
+                    "de": "Profil 2"
+                  }
+                },
+                {
+                  "value": "3",
+                  "label": {
+                    "en": "Profile 3",
+                    "de": "Profil 3"
+                  }
+                },
+                {
+                  "value": "4",
+                  "label": {
+                    "en": "Profile 4",
+                    "de": "Profil 4"
+                  }
+                },
+                {
+                  "value": "5",
+                  "label": {
+                    "en": "Profile 5",
+                    "de": "Profil 5"
+                  }
+                },
+                {
+                  "value": "6",
+                  "label": {
+                    "en": "Profile 6",
+                    "de": "Profil 6"
+                  }
+                },
+                {
+                  "value": "7",
+                  "label": {
+                    "en": "Profile 7",
+                    "de": "Profil 7"
+                  }
+                },
+                {
+                  "value": "8",
+                  "label": {
+                    "en": "Profile 8",
+                    "de": "Profil 8"
+                  }
+                }
+              ],
+              "width": 135
+            }
+          ],
+          "uniqueColumns": [
+            "name"
+          ],
+          "showFirstAddOnTop": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "name"
+        },
+        "_testHelp": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Save first. Start the instance to test the saved configuration.",
+            "de": "Zuerst speichern und die Instanz starten, um die gespeicherte Konfiguration zu prüfen."
+          }
+        },
+        "_test": {
+          "type": "sendTo",
+          "command": "testConnections",
+          "label": {
+            "en": "Test connections",
+            "de": "Verbindungen prüfen"
+          },
+          "sm": 6,
+          "data": {},
+          "showProcess": true,
+          "timeout": 120000,
+          "variant": "contained",
+          "icon": "search"
+        }
+      }
+    },
+    "credentialsTab": {
+      "type": "panel",
+      "label": {
+        "en": "Credentials",
+        "de": "Zugangsdaten"
+      },
+      "items": {
+        "_help": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Enter the Fully Remote Admin password or API token for each profile. Profiles may be shared by multiple devices.",
+            "de": "Fully-Remote-Admin-Passwort oder API-Token je Profil eintragen. Mehrere Geräte können ein Profil gemeinsam nutzen."
+          }
+        },
+        "credential1": {
+          "type": "password",
+          "label": {
+            "en": "Credential profile 1",
+            "de": "Zugangsprofil 1"
+          },
+          "sm": 6,
+          "visible": false
+        },
+        "credential2": {
+          "type": "password",
+          "label": {
+            "en": "Credential profile 2",
+            "de": "Zugangsprofil 2"
+          },
+          "sm": 6,
+          "visible": false
+        },
+        "credential3": {
+          "type": "password",
+          "label": {
+            "en": "Credential profile 3",
+            "de": "Zugangsprofil 3"
+          },
+          "sm": 6,
+          "visible": false
+        },
+        "credential4": {
+          "type": "password",
+          "label": {
+            "en": "Credential profile 4",
+            "de": "Zugangsprofil 4"
+          },
+          "sm": 6,
+          "visible": false
+        },
+        "credential5": {
+          "type": "password",
+          "label": {
+            "en": "Credential profile 5",
+            "de": "Zugangsprofil 5"
+          },
+          "sm": 6,
+          "visible": false
+        },
+        "credential6": {
+          "type": "password",
+          "label": {
+            "en": "Credential profile 6",
+            "de": "Zugangsprofil 6"
+          },
+          "sm": 6,
+          "visible": false
+        },
+        "credential7": {
+          "type": "password",
+          "label": {
+            "en": "Credential profile 7",
+            "de": "Zugangsprofil 7"
+          },
+          "sm": 6,
+          "visible": false
+        },
+        "credential8": {
+          "type": "password",
+          "label": {
+            "en": "Credential profile 8",
+            "de": "Zugangsprofil 8"
+          },
+          "sm": 6,
+          "visible": false
+        }
+      }
+    },
+    "settingsTab": {
+      "type": "panel",
+      "label": {
+        "en": "Settings",
+        "de": "Einstellungen"
+      },
+      "items": {
+        "pollSeconds": {
+          "type": "number",
+          "label": {
+            "en": "Polling interval (seconds)",
+            "de": "Abfrageintervall (Sekunden)"
+          },
+          "min": 10,
+          "max": 3600,
+          "sm": 6
+        },
+        "timeoutSeconds": {
+          "type": "number",
+          "label": {
+            "en": "Request timeout (seconds)",
+            "de": "Verbindungs-Timeout (Sekunden)"
+          },
+          "min": 1,
+          "max": 30,
+          "sm": 6
+        },
+        "_security": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Use a trusted local network. HTTP transmits credentials without transport encryption; HTTPS requires a trusted certificate.",
+            "de": "Nur im vertrauenswürdigen Heimnetz betreiben. HTTP überträgt Zugangsdaten unverschlüsselt; HTTPS benötigt ein vertrauenswürdiges Zertifikat."
+          }
+        }
+      }
+    }
+  }
+}

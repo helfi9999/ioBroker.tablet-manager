@@ -1,0 +1,112 @@
+{
+  "common": {
+    "name": "tablet-manager",
+    "version": "0.1.0",
+    "titleLang": {
+      "en": "Tablet Manager",
+      "de": "Tablet Manager"
+    },
+    "desc": {
+      "en": "Local tablet control with extensible device drivers",
+      "de": "Lokale Tablet-Steuerung mit erweiterbaren Gerätetreibern"
+    },
+    "authors": [
+      "Tablet Manager contributors"
+    ],
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
+    "platform": "Javascript/Node.js",
+    "mode": "daemon",
+    "type": "hardware",
+    "compact": true,
+    "enabled": true,
+    "icon": "tablet-manager.png",
+    "adminUI": {
+      "config": "json"
+    },
+    "messagebox": true,
+    "connectionType": "local",
+    "dataSource": "poll",
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.0"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.0.0"
+      }
+    ],
+    "news": {
+      "0.1.0": {
+        "en": "Initial Fully Kiosk driver and common state model",
+        "de": "Erster Fully-Kiosk-Treiber und gemeinsames Datenpunktmodell"
+      }
+    }
+  },
+  "native": {
+    "devices": [],
+    "pollSeconds": 30,
+    "timeoutSeconds": 5,
+    "credential1": "",
+    "credential2": "",
+    "credential3": "",
+    "credential4": "",
+    "credential5": "",
+    "credential6": "",
+    "credential7": "",
+    "credential8": ""
+  },
+  "encryptedNative": [
+    "credential1",
+    "credential2",
+    "credential3",
+    "credential4",
+    "credential5",
+    "credential6",
+    "credential7",
+    "credential8"
+  ],
+  "protectedNative": [
+    "credential1",
+    "credential2",
+    "credential3",
+    "credential4",
+    "credential5",
+    "credential6",
+    "credential7",
+    "credential8"
+  ],
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Information",
+          "de": "Information"
+        }
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "At least one device connected",
+          "de": "Mindestens ein Gerät erreichbar"
+        },
+        "type": "boolean",
+        "role": "indicator.connected",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    }
+  ]
+}
