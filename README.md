@@ -1,5 +1,43 @@
 # Tablet Manager für ioBroker
 
+**0.2.2 – Entwicklungs- und Testversion (Alpha).** Neu: individuelle Helligkeits- und Bildschirm-Automatik mit ausgewählten externen ioBroker-Sensoren. Ladesteuerung aus 0.2.1 bleibt erhalten. Android-App 0.2.0 und GitHub-Build-Workflow bleiben unverändert.
+
+## Helligkeitssteuerung (ab 0.2.2)
+
+Im Reiter **Helligkeit** optional eine Zeile pro Tablet hinzufügen. Standard ohne Zeile bzw. im Modus Manuell: Der Datenpunkt `display.brightness` bleibt normal schreibbar, es gibt keine Automatik. Für Automatisch den exakten Gerätenamen und einen numerischen ioBroker-Helligkeits-Datenpunkt in Lux wählen (z. B. Zigbee-Lux-Sensor). Beispielwerte sind frei änderbar:
+
+| Einstellung | Beispiel |
+|---|---:|
+| Dunkel bei kleiner/gleich | 30 lx |
+| Hell bei größer/gleich | 100 lx |
+| Displayhelligkeit dunkel | 20 % |
+| Displayhelligkeit hell | 80 % |
+
+Zwischen den zwei Lux-Grenzen wird der zuletzt ermittelte Sollwert beibehalten, damit schwankende Messwerte kein ständiges Umschalten verursachen. Nach Start oder ungültiger Messung wird zunächst kein Sollwert festgelegt, solange der Sensor zwischen beiden Grenzen liegt. Die Automatik akzeptiert Helligkeitswerte von 1–100 %, untere Lux-Grenze kleiner als obere, Dunkel-Helligkeit kleiner/gleich Hell-Helligkeit. Manuelle Befehle bleiben möglich, können aber bei aktivierter Automatik bei der folgenden automatischen Abfrage überschrieben werden. Für dauerhafte manuelle Steuerung auf Manuell umstellen.
+
+## Bewegung / Bildschirmschoner (ab 0.2.2)
+
+Im gleichnamigen Reiter eine Zeile pro Tablet anlegen und optional Automatisch wählen. Es wird ein externer ioBroker-Boolean-Datenpunkt für Bewegung oder Präsenz benötigt. `true` bedeutet Bewegung; für umgekehrte Melder gibt es die Option Sensor invertieren. Eine Wartezeit von 10 bis 86400 Sekunden (Standard 60) einstellen.
+
+- Bei Bewegung wird die Anzeige eingeblendet. Sensoränderungen lösen eine zeitnah gebündelte Tablet-Abfrage aus; die reguläre Abfrage bleibt als Rückfall erhalten.
+- Wenn der Sensor keine Bewegung mehr meldet, wird ab der ersten gültigen Feststellung die Wartezeit gezählt. Danach startet bei Fully Kiosk der Bildschirmschoner (`display.screensaver=true`); beim eigenen Android-Client erscheint die schwarze Überlagerung (`display.blank=true`).
+- Die Zeit bis zum Ausblenden kann durch das Abfrageintervall und Kommunikationsdauer länger als der eingestellte Wert sein. Wird ein bestätigter Bildschirmschoner manuell eingeblendet/durch Antippen beendet, startet bei erkannter Rückmeldung eine neue Wartezeit. 
+- Manuell (Standard): keine automatische Bildschirmsteuerung. Die bisherigen Display-Datenpunkte funktionieren weiter. Regeln anderer Adapter für dasselbe Tablet deaktivieren, wenn unsere Automatik gewählt wird.
+
+**Wichtig:** Der Android-Client muss geöffnet und erreichbar sein. Seine Überlagerung ist kein physisches Ausschalten oder Wecken des Displays aus dem Android-Ruhezustand. Integrierte Bewegungserkennung per Kamera, Auslesen des geräteeigenen Lux-Sensors, App-Autostart und iOS-Unterstützung sind noch nicht umgesetzt. Die Automatik nutzt bestätigte Sensor-Datenpunkte aus ioBroker (gültiger Typ, `ack=true`, gute Qualität); ein Sensor, der offline geht, ohne dass sein Adapter den Datenpunkt als ungültig markiert, kann nicht zuverlässig als ausgefallen erkannt werden. Bei fehlenden/ungültigen Sensordaten oder nicht erreichbarem Tablet wird keine automatische Änderung ausgelöst. Die Steuerung setzt eine gültige Rückmeldung des Tablets voraus und wartet nach Befehlen auf spätere Bestätigung; derselbe noch unbestätigte Befehl wird höchstens einmal pro Minute erneut versucht.
+
+### Neue Diagnose-Datenpunkte
+
+Unter `tablet-manager.0.<Gerätename>.automation`:
+- `brightnessMode`, `lux`, `brightnessTarget`, `brightnessStatus`
+- `motionMode`, `motionDetected`, `idleSeconds`, `motionStatus`
+
+Statuswerte u. a. `manual`, `auto`, `waitingForSensor`, `waitingForIdle`, `withinBand`, `waitingForReadback`, `awaitingReadback`, `tabletOffline`, `commandError`, `unsupported`, `waiting`, `inactive`. Alle Diagnose-Datenpunkte werden nur gelesen, die Konfiguration erfolgt im Admin.
+
+**Update:** Delta-ZIP wie bei 0.2.1 im übergeordneten Entwicklungsverzeichnis entpacken, `npm test` (32 Tests), committen, pushen, Adapter über GitHub aktualisieren. Keine neue APK erforderlich. Getestet mit simulierten Sensoren und Treibern; die neuen Automatiken sind noch nicht auf realen Geräten verifiziert.
+
+---
+
 **0.2.1 – Entwicklungs- und Testversion (Alpha).** Neu: individuelle Ladesteuerung für Fully Kiosk und Tablet Manager Client. Die Android-App 0.2.0 bleibt unverändert. Die bisherige Admin-Schema-Warnung wegen fehlendem `i18n` wird adressiert.
 
 ## Ladesteuerung (ab 0.2.1)

@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -40,6 +40,10 @@
       }
     ],
     "news": {
+      "0.2.2": {
+        "en": "Per-tablet brightness and motion/screensaver rules using external ioBroker sensors",
+        "de": "Helligkeits- und Bewegungs-/Bildschirmschoner-Automatik pro Tablet mit externen ioBroker-Sensoren"
+      },
       "0.2.1": {
         "en": "Configurable automatic, manual or disabled charging control per tablet",
         "de": "Individuelle Ladesteuerung pro Tablet: automatisch, manuell oder aus"
@@ -66,7 +70,9 @@
     "credential6": "",
     "credential7": "",
     "credential8": "",
-    "chargers": []
+    "chargers": [],
+    "brightnessRules": [],
+    "motionRules": []
   },
   "encryptedNative": [
     "credential1",

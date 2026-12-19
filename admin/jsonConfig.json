@@ -498,6 +498,290 @@
         }
       }
     },
+    "brightnessTab": {
+      "type": "panel",
+      "label": {
+        "en": "Brightness",
+        "de": "Helligkeit"
+      },
+      "items": {
+        "_help": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Optional: one row per tablet, exact name from Devices. In Manual mode use display.brightness directly. Automatic mode requires a numeric light sensor (lux).",
+            "de": "Optional: pro Tablet eine Zeile, exakter Name wie unter Geräte. Im manuellen Modus display.brightness direkt steuern. Die Automatik benötigt einen numerischen Helligkeitssensor (Lux)."
+          }
+        },
+        "brightnessRules": {
+          "type": "table",
+          "sm": 12,
+          "label": {
+            "en": "Brightness per tablet",
+            "de": "Helligkeit pro Tablet"
+          },
+          "items": [
+            {
+              "attr": "device",
+              "type": "text",
+              "title": {
+                "en": "Device name",
+                "de": "Gerätename"
+              },
+              "default": "",
+              "width": 160
+            },
+            {
+              "attr": "mode",
+              "type": "select",
+              "title": {
+                "en": "Mode",
+                "de": "Betriebsart"
+              },
+              "default": "manual",
+              "width": 145,
+              "options": [
+                {
+                  "value": "manual",
+                  "label": {
+                    "en": "Manual",
+                    "de": "Manuell"
+                  }
+                },
+                {
+                  "value": "auto",
+                  "label": {
+                    "en": "Automatic",
+                    "de": "Automatisch"
+                  }
+                }
+              ]
+            },
+            {
+              "attr": "sensorId",
+              "type": "objectId",
+              "title": {
+                "en": "Light sensor (lux)",
+                "de": "Helligkeitssensor (Lux)"
+              },
+              "default": "",
+              "width": 300,
+              "customFilter": {
+                "common": {
+                  "type": "number"
+                }
+              }
+            },
+            {
+              "attr": "lowLux",
+              "type": "number",
+              "title": {
+                "en": "Dark at ≤ (lx)",
+                "de": "Dunkel bei ≤ (lx)"
+              },
+              "default": 30,
+              "width": 120,
+              "min": 0,
+              "max": 999999
+            },
+            {
+              "attr": "highLux",
+              "type": "number",
+              "title": {
+                "en": "Bright at ≥ (lx)",
+                "de": "Hell bei ≥ (lx)"
+              },
+              "default": 100,
+              "width": 120,
+              "min": 1,
+              "max": 1000000
+            },
+            {
+              "attr": "darkBrightness",
+              "type": "number",
+              "title": {
+                "en": "Dark brightness (%)",
+                "de": "Dunkel (%)"
+              },
+              "default": 20,
+              "width": 120,
+              "min": 1,
+              "max": 100
+            },
+            {
+              "attr": "lightBrightness",
+              "type": "number",
+              "title": {
+                "en": "Bright brightness (%)",
+                "de": "Hell (%)"
+              },
+              "default": 80,
+              "width": 120,
+              "min": 1,
+              "max": 100
+            }
+          ],
+          "uniqueColumns": [
+            "device"
+          ],
+          "showFirstAddOnTop": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "device"
+        },
+        "_logic": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "At/below the lower lux limit use the dark setting; at/above the upper limit use the bright setting. Between limits retain the previous target (no change until a limit is reached after startup). Manual changes can be overwritten by the next automatic query.",
+            "de": "Bei der unteren Lux-Grenze oder darunter gilt der Dunkel-Wert, bei der oberen Grenze oder darüber der Hell-Wert. Dazwischen bleibt der letzte Sollwert erhalten (nach Start zunächst keine Änderung bis zum Erreichen einer Grenze). Manuelle Änderungen können beim nächsten Automatiklauf überschrieben werden."
+          }
+        },
+        "_safety": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Use only confirmed numeric sensor values. Missing or invalid readings pause the rule. The app has no integrated lux sensor in this version.",
+            "de": "Nur bestätigte numerische Sensorwerte verwenden. Fehlende oder ungültige Werte pausieren die Regel. Die App hat in dieser Version keinen integrierten Lux-Sensor."
+          }
+        }
+      }
+    },
+    "motionTab": {
+      "type": "panel",
+      "label": {
+        "en": "Motion / screensaver",
+        "de": "Bewegung / Bildschirmschoner"
+      },
+      "items": {
+        "_help": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Optional: connect a confirmed boolean motion or presence state per tablet. Manual is the default. One sensor may serve several tablets.",
+            "de": "Optional: pro Tablet einen bestätigten Boolean-Bewegungs- oder Präsenz-Datenpunkt auswählen. Manuell ist Standard. Ein Sensor kann mehreren Tablets zugeordnet werden."
+          }
+        },
+        "motionRules": {
+          "type": "table",
+          "sm": 12,
+          "label": {
+            "en": "Motion control per tablet",
+            "de": "Bewegungssteuerung pro Tablet"
+          },
+          "items": [
+            {
+              "attr": "device",
+              "type": "text",
+              "title": {
+                "en": "Device name",
+                "de": "Gerätename"
+              },
+              "default": "",
+              "width": 160
+            },
+            {
+              "attr": "mode",
+              "type": "select",
+              "title": {
+                "en": "Mode",
+                "de": "Betriebsart"
+              },
+              "default": "manual",
+              "width": 145,
+              "options": [
+                {
+                  "value": "manual",
+                  "label": {
+                    "en": "Manual",
+                    "de": "Manuell"
+                  }
+                },
+                {
+                  "value": "auto",
+                  "label": {
+                    "en": "Automatic",
+                    "de": "Automatisch"
+                  }
+                }
+              ]
+            },
+            {
+              "attr": "sensorId",
+              "type": "objectId",
+              "title": {
+                "en": "Motion sensor",
+                "de": "Bewegungsmelder"
+              },
+              "default": "",
+              "width": 300,
+              "customFilter": {
+                "common": {
+                  "type": "boolean"
+                }
+              }
+            },
+            {
+              "attr": "delaySeconds",
+              "type": "number",
+              "title": {
+                "en": "Delay without motion (s)",
+                "de": "Wartezeit ohne Bewegung (s)"
+              },
+              "default": 60,
+              "width": 220,
+              "min": 10,
+              "max": 86400
+            },
+            {
+              "attr": "invert",
+              "type": "checkbox",
+              "title": {
+                "en": "Invert sensor",
+                "de": "Sensor invertieren"
+              },
+              "default": false,
+              "width": 140
+            }
+          ],
+          "uniqueColumns": [
+            "device"
+          ],
+          "showFirstAddOnTop": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "device"
+        },
+        "_logic": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Automatic: motion shows the display; after the delay without motion, use the Fully screensaver or the Tablet Manager Client black overlay. The app overlay does not physically turn the screen off. The delay is checked at polling intervals. Tap-to-dismiss grants a new idle period once detected.",
+            "de": "Automatisch: Bewegung blendet die Anzeige ein. Nach der Wartezeit ohne Bewegung startet der Fully-Bildschirmschoner oder die schwarze Überlagerung unseres Clients. Diese schaltet das Display nicht physisch aus. Die Wartezeit wird im Abfrageintervall geprüft. Antippen zum Einblenden gewährt nach erkannter Rückmeldung eine neue Wartezeit."
+          }
+        },
+        "_manual": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Manual: use display.blank for the Client or display.screensaver for Fully. No automatic changes. Disable competing screensaver rules.",
+            "de": "Manuell: display.blank beim Client oder display.screensaver bei Fully nutzen. Keine automatischen Änderungen. Konkurrierende Bildschirmschoner-Regeln deaktivieren."
+          }
+        },
+        "_sensor": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "The Tablet Manager Client must remain open and reachable. No built-in motion detection or Android wake-up from sleep in this release.",
+            "de": "Der Tablet Manager Client muss geöffnet und erreichbar bleiben. Diese Version bietet keine integrierte Bewegungserkennung und kein Aufwecken aus dem Android-Ruhezustand."
+          }
+        }
+      }
+    },
     "settingsTab": {
       "type": "panel",
       "label": {
