@@ -30,6 +30,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -47,6 +49,7 @@ import org.json.JSONObject;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.net.HttpURLConnection;
 import java.security.SecureRandom;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
@@ -56,7 +59,7 @@ import java.util.concurrent.TimeoutException;
 
 public final class MainActivity extends Activity {
     private static final int API_PORT = 8765;
-    private static final String VERSION = "0.2.8";
+    private static final String VERSION = "0.2.9";
     private static final int CAMERA_PERMISSION = 240;
     private static final int BOOT_NOTIFICATION_PERMISSION = 241;
     private SharedPreferences prefs;
@@ -86,6 +89,12 @@ public final class MainActivity extends Activity {
     private boolean apiStarting;
     private InetAddress startingAddress;
     private String pendingBootUrl;
+    private final VisRecoveryPolicy visRecovery=new VisRecoveryPolicy();
+    private Network recoveryNetwork;
+    private boolean recoveryProbeRunning;
+    private long nextRecoveryProbeAt;
+    private long recoveryLoadingUntil;
+
     private boolean requestBootNotification;
     private static final String AUTO_UPDATE_CHECK = "autoUpdateCheck";
     private boolean updateRunning;
@@ -101,6 +110,7 @@ public final class MainActivity extends Activity {
         @Override public void run() {
             if(!resumed)return;
             retryConnectivity();
+            checkVisRecovery();
             maybeCheckUpdate(false);
             networkHandler.postDelayed(this,5000L);
         }
@@ -123,6 +133,7 @@ public final class MainActivity extends Activity {
         applyBrightness(Math.max(1, Math.min(100, prefs.getInt("brightness", 60))));
         tts = new TextToSpeech(this, status -> ttsReady = status == TextToSpeech.SUCCESS);
         String url = prefs.getString("startUrl", "");
+        resetVisRecovery(isWebUrl(url)?url:null);
         if (isWebUrl(url)) {
             boolean fromBoot=getIntent()!=null&&getIntent().getBooleanExtra(StartupPolicy.FROM_BOOT,false);
             if(StartupPolicy.waitForWifi(fromBoot,wifiAddress()!=null)) {
@@ -195,16 +206,42 @@ public final class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap favicon) {
                 super.onPageStarted(view,url,favicon);
+                visRecovery.pageStarted(url);
+                recoveryLoadingUntil=SystemClock.elapsedRealtime()+15000L;
                 // Only full main-document navigation triggers this callback, not VIS hash routes.
                 if(webDisplay!=null&&webDisplay.reset&&isWebUrl(url))view.setInitialScale(webDisplay.initialScale);
             }
             @Override public void onPageCommitVisible(WebView view,String url) {
                 super.onPageCommitVisible(view,url);
+                recoveryLoadingUntil=0;
                 if(webDisplay!=null&&webDisplay.lock&&isWebUrl(url))web.applyDocumentLock();
             }
             @Override public void onPageFinished(WebView view,String url) {
                 super.onPageFinished(view,url);
+                recoveryLoadingUntil=0;
                 if(webDisplay!=null&&webDisplay.lock&&isWebUrl(url))web.applyDocumentLock();
+            }
+            @Override public void doUpdateVisitedHistory(WebView view,String url,boolean isReload) {
+                super.doUpdateVisitedHistory(view,url,isReload);
+                visRecovery.observe(url);
+            }
+            @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError error) {
+                super.onReceivedError(view,request,error);
+                if(request.isForMainFrame()) {
+                    recoveryLoadingUntil=0;
+                    int code=error.getErrorCode();
+                    boolean transientError=code==ERROR_HOST_LOOKUP||code==ERROR_CONNECT||
+                        code==ERROR_TIMEOUT||code==ERROR_IO||code==ERROR_UNKNOWN;
+                    visRecovery.mainError(request.getUrl().toString(),transientError?
+                        VisRecoveryPolicy.Result.UNAVAILABLE:VisRecoveryPolicy.Result.BLOCKED);
+                }
+            }
+            @Override public void onReceivedHttpError(WebView view,WebResourceRequest request,WebResourceResponse error) {
+                super.onReceivedHttpError(view,request,error);
+                if(request.isForMainFrame()) {
+                    recoveryLoadingUntil=0;
+                    visRecovery.mainError(request.getUrl().toString(),VisRecoveryPolicy.httpResult(error.getStatusCode()));
+                }
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !isWebUrl(request.getUrl().toString());
@@ -260,6 +297,7 @@ public final class MainActivity extends Activity {
         String address=prefs.getString("startUrl","");
         if(!isWebUrl(address))return;
         pendingBootUrl=null;
+        resetVisRecovery(address);
         web.loadUrl(address);
     }
 
@@ -378,7 +416,7 @@ public final class MainActivity extends Activity {
                     .putBoolean("webResetZoom",next.reset).putBoolean("webPositionLock",next.lock).apply();
                 applyWebDisplay(previous,next);
                 dialog.dismiss();
-                if(reload&&isWebUrl(page))web.reload();
+                if(reload&&isWebUrl(page))reloadDashboard();
             });
         });
         dialog.show();
@@ -411,6 +449,12 @@ public final class MainActivity extends Activity {
         startFullscreen.setChecked(prefs.getBoolean(StartupPolicy.FULLSCREEN,false));
         content.addView(startFullscreen);
         content.addView(text("Die Vollbild-Einstellung gilt beim nächsten App-Start. Mit der Zurück-Taste kannst du Vollbild verlassen.",13));
+        Switch recoverVis=new Switch(this);
+        recoverVis.setText("VIS nach Verbindungsausfall wiederherstellen");
+        recoverVis.setChecked(prefs.getBoolean(VisRecoveryPolicy.ENABLED,false));
+        content.addView(recoverVis);
+        content.addView(text("Prüft die eingestellte VIS-Webadresse etwa alle 10 Sekunden über WLAN. Nach einem Ausfall wird die zuletzt geöffnete VIS-Ansicht neu geladen, sobald der Webserver wieder antwortet. Keine regelmäßigen Reloads bei erreichbarem Server.",13));
+        content.addView(text("VIS-Verbindungsstatus: "+recoveryStatusText(visRecovery.status()),13));
         Switch enabled = new Switch(this);
         enabled.setText("Lokale REST-Steuerung erlauben");
         enabled.setChecked(prefs.getBoolean("apiEnabled", false));
@@ -479,15 +523,23 @@ public final class MainActivity extends Activity {
                 token=imported;
             }
             boolean bootWasEnabled=prefs.getBoolean(StartupPolicy.AUTO_START,false);
+            boolean recoveryWasEnabled=prefs.getBoolean(VisRecoveryPolicy.ENABLED,false);
             String previousStartAddress=prefs.getString("startUrl","");
             prefs.edit().putBoolean(StartupPolicy.AUTO_START,bootStart.isChecked())
                 .putBoolean(StartupPolicy.FULLSCREEN,startFullscreen.isChecked())
+                .putBoolean(VisRecoveryPolicy.ENABLED,recoverVis.isChecked())
                 .putString("startUrl", address).putBoolean("apiEnabled", enabled.isChecked())
                 .putString("token",token).putBoolean("localWakeEnabled",localWake.isChecked())
                 .putBoolean("cameraEnabled",cameraEnabled.isChecked()).putInt("cameraSensitivity",sensitivity.getProgress()+1).apply();
             // Preserve the actual VIS view, WebView session and pending boot WLAN recovery
             // when only other settings have changed.
-            if(NavigationPolicy.addressChanged(previousStartAddress,address))pendingBootUrl=null;
+            if(NavigationPolicy.addressChanged(previousStartAddress,address)) {
+                pendingBootUrl=null;
+                resetVisRecovery(isWebUrl(address)?address:null);
+            } else if(recoveryWasEnabled!=recoverVis.isChecked()) {
+                String current=web.getUrl();
+                resetVisRecovery(isWebUrl(current)?current:address);
+            }
             if(NavigationPolicy.loadOnSave(previousStartAddress,address,isWebUrl(address)))web.loadUrl(address);
             refreshHomeButton();
             if(!bootStart.isChecked())BootReceiver.cancelNotification(this);
@@ -702,12 +754,110 @@ public final class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},BOOT_NOTIFICATION_PERMISSION);
     }
 
+    private static String recoveryStatusText(String status) {
+        switch(status) {
+            case "off":return "Aus";
+            case "idle":return "Keine passende VIS-Ansicht";
+            case "checking":return "Warte auf erste Prüfung";
+            case "waitingWifi":return "Warte auf WLAN";
+            case "serverUnavailable":return "Webserver nicht erreichbar";
+            case "blocked":return "Prüfung blockiert (z. B. Anmeldung, Weiterleitung oder Zertifikat)";
+            case "waitingRetry":return "Warte auf nächsten Neuladeversuch";
+            case "reloading":return "VIS wird neu geladen";
+            case "reachable":return "Webserver erreichbar";
+            default:return status;
+        }
+    }
+
+    private void resetVisRecovery(String current) {
+        visRecovery.reset(prefs.getBoolean(VisRecoveryPolicy.ENABLED,false),
+            prefs.getString("startUrl",""),current);
+        recoveryNetwork=null;
+        nextRecoveryProbeAt=0;
+    }
+
+    private void reloadDashboard() {
+        String current=web.getUrl();
+        String target=current;
+        // During a known outage, retain the exact VIS route instead of reloading
+        // an internal Android error document. An explicit reload resets the old probe.
+        if(visRecovery.active()&&visRecovery.pending()) {
+            visRecovery.observeCurrent(current);
+            if(visRecovery.active())target=visRecovery.target();
+        }
+        resetVisRecovery(isWebUrl(target)?target:null);
+        if(isWebUrl(target)&&!target.equals(current))web.loadUrl(target);
+        else web.reload();
+    }
+
+    private Network activeWifiNetwork() {
+        try {
+            ConnectivityManager cm=(ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
+            if(cm==null)return null;
+            Network network=cm.getActiveNetwork();
+            if(network==null)return null;
+            NetworkCapabilities caps=cm.getNetworkCapabilities(network);
+            return caps!=null&&caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)?network:null;
+        }catch(Exception e){return null;}
+    }
+
+    private void checkVisRecovery() {
+        if(!resumed||destroyed||!visRecovery.active()||pendingBootUrl!=null||settingsOpen||webDisplayDialogOpen)return;
+        // Don't read the previous document's URL while a main-frame navigation is in flight.
+        // Hash navigation may not produce onPageStarted; otherwise read the actual latest URL.
+        long now=SystemClock.elapsedRealtime();
+        if(now>=recoveryLoadingUntil)visRecovery.observeCurrent(web.getUrl());
+        if(!visRecovery.active())return;
+        Network network=activeWifiNetwork();
+        if(network==null) {
+            if(recoveryNetwork!=null)visRecovery.invalidateProbe();
+            recoveryNetwork=null;
+            nextRecoveryProbeAt=0;
+            visRecovery.wifiLost();
+            return;
+        }
+        if(!network.equals(recoveryNetwork)) {
+            if(recoveryNetwork!=null) {
+                visRecovery.invalidateProbe();
+                visRecovery.wifiLost();
+            }
+            recoveryNetwork=network;
+            nextRecoveryProbeAt=0;
+        }
+        if(recoveryProbeRunning||now<nextRecoveryProbeAt||now<recoveryLoadingUntil)return;
+        final int generation=visRecovery.generation();
+        final String endpoint=visRecovery.endpoint();
+        nextRecoveryProbeAt=now+VisRecoveryPolicy.PROBE_INTERVAL_MS;
+        recoveryProbeRunning=true;
+        new Thread(()->{
+            VisRecoveryPolicy.Result result=VisHealthProbe.check(endpoint,
+                url->(HttpURLConnection)network.openConnection(url));
+            runOnUiThread(()->{
+                recoveryProbeRunning=false;
+                if(destroyed||!resumed||settingsOpen||webDisplayDialogOpen||
+                    generation!=visRecovery.generation()||!network.equals(activeWifiNetwork())||
+                    SystemClock.elapsedRealtime()<recoveryLoadingUntil)return;
+                visRecovery.observeCurrent(web.getUrl());
+                if(generation!=visRecovery.generation())return;
+                if(visRecovery.checked(result,SystemClock.elapsedRealtime(),System.currentTimeMillis())) {
+                    String target=visRecovery.target();
+                    if(target==null)return;
+                    // If the current document is still displayed, force a real reload rather
+                    // than a hash-only navigation. If Android shows an error page, reopen target.
+                    recoveryLoadingUntil=SystemClock.elapsedRealtime()+15000L;
+                    if(target.equals(web.getUrl()))web.reload();
+                    else web.loadUrl(target);
+                }
+            });
+        },"tablet-manager-vis-health").start();
+    }
+
     private void retryConnectivity() {
         if(!resumed||prefs==null)return;
         if(pendingBootUrl!=null&&wifiAddress()!=null) {
             String address=pendingBootUrl;
             pendingBootUrl=null;
-            if(isWebUrl(address))web.loadUrl(address);
+            if(isWebUrl(address)){resetVisRecovery(address);web.loadUrl(address);}
         }
         if(prefs.getBoolean("apiEnabled",false))startApi();
     }
@@ -731,6 +881,7 @@ public final class MainActivity extends Activity {
         BootReceiver.cancelNotification(this);
         networkHandler.removeCallbacks(networkWatch);
         retryConnectivity();
+        checkVisRecovery();
         maybeCheckUpdate(false);
         notifyAvailableUpdate();
         networkHandler.postDelayed(networkWatch,5000L);
@@ -740,6 +891,7 @@ public final class MainActivity extends Activity {
         super.onPause();
         // Alpha: deliberately do not offer device control once the client is no longer foreground.
         resumed = false;
+        visRecovery.invalidateProbe();
         networkHandler.removeCallbacks(networkWatch);
         refreshCamera();
         stopApi();
@@ -747,6 +899,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         destroyed=true;
+        visRecovery.invalidateProbe();
         networkHandler.removeCallbacks(networkWatch);
         if(cameraMonitor!=null)cameraMonitor.close();
         stopApi();
@@ -822,6 +975,10 @@ public final class MainActivity extends Activity {
         data.put("webDesktopMode",webDisplay.desktop);
         data.put("webResetZoom",webDisplay.reset);
         data.put("webPositionLock",webDisplay.lock);
+        data.put("visRecoveryEnabled",visRecovery.enabled());
+        data.put("visRecoveryStatus",visRecovery.status());
+        data.put("visRecoveryPending",visRecovery.pending());
+        data.put("visRecoveryLastReload",visRecovery.lastReload());
         data.put("updateAutoCheck",prefs.getBoolean(AUTO_UPDATE_CHECK,false));
         data.put("updateCheckStatus",updateStatus);
         data.put("latestAppVersion",latestVersion==null?"":latestVersion);
@@ -880,11 +1037,13 @@ public final class MainActivity extends Activity {
                 break;
             case "browser.url":
                 if (!(value instanceof String) || !isWebUrl((String)value)) throw new LocalApiServer.BadRequest("Bad URL");
+                pendingBootUrl=null;
+                resetVisRecovery((String)value);
                 web.loadUrl((String)value);
                 break;
             case "browser.reload":
                 if (!Boolean.TRUE.equals(value)) throw new LocalApiServer.BadRequest("Bad value");
-                web.reload();
+                reloadDashboard();
                 break;
             case "commands.speak":
                 if (!(value instanceof String) || ((String)value).trim().isEmpty() || ((String)value).length() > 1000)

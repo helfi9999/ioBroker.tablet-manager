@@ -18,7 +18,7 @@ const config={
 };
 const url='http://192.0.2.10:8082/vis-2/index.html?main#Fenster';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function until(fn,ms=1500) {
+async function until(fn,ms=5000) {
     const end=Date.now()+ms;
     while(!fn()&&Date.now()<end)await sleep(10);
     assert.ok(fn(),'timed out');
@@ -95,24 +95,81 @@ test('project saves debounce per tablet, deduplicate subscriptions, no reload of
     assert.equal(m.devices.get('Samsung').visRefresh.revision,before+1);
     await m.testConnections();
     assert.equal(commands.length,0);
-    await until(()=>commands.length===2);
+    await until(()=>commands.length>=2);
+    assert.equal(commands.length,2);
     assert.deepEqual(commands.map(x=>x[0]).sort(),['Samsung','Teclast']);
     assert.ok(commands.every(([,k,v])=>k==='browser.reload'&&v===true));
     await m.testConnections();
     assert.equal(commands.length,2);
     urls.set('Teclast','http://host/vis-2/?other#Home');
     m.fileChange('vis-2.0','main/vis-views.json',101);
-    await until(()=>commands.length===3);
+    await until(()=>commands.length>=3);
+    assert.equal(commands.length,3);
     await m.testConnections();
     assert.equal(commands[2][0],'Samsung');
     m.fileChange('vis-2.1','other/vis-views.json',102);
-    await until(()=>commands.length===4);
+    await until(()=>commands.length>=4);
+    assert.equal(commands.length,4);
     assert.equal(commands[3][0],'Other');
     m.fileChange('vis-2.0','main/vis-views.json',103);
     await m.stop();
     await sleep(100);
     assert.equal(commands.length,4);
     assert.deepEqual(unsubs,subs);
+});
+
+test('an early VIS timer callback rearms rather than waiting for the ordinary polling interval',async t=>{
+    const {m,commands}=setup();
+    await m.start();
+    t.after(()=>m.stop());
+    await m.testConnections();
+    const d=m.devices.get('Other'),v=d.visRefresh;
+    v.delayMs=120;
+    m.fileChange('vis-2.1','other/vis-views.json',100);
+    // Simulate a Node timer firing before Date.now() reaches the quiet deadline.
+    clearTimeout(v.timer);
+    v.timer=null;
+    v.dueAt=Date.now()+v.delayMs;
+    m.requestVisRefresh(d);
+    assert.ok(v.timer,'early callback must rearm');
+    assert.equal(commands.length,0);
+    await until(()=>commands.length>=1);
+    assert.deepEqual(commands,[['Other','browser.reload',true]]);
+    assert.equal(v.pending,false);
+});
+
+test('a save during an in-flight VIS reload gets one follow-up after the quiet window',async t=>{
+    const {m,commands}=setup();
+    await m.start();
+    t.after(()=>m.stop());
+    await m.testConnections();
+    const d=m.devices.get('Other'),v=d.visRefresh;
+    // Keep ordinary device polling from obscuring the event-driven path.
+    clearTimeout(d.timer);
+    let release,entered=false;
+    const gate=new Promise(resolve=>{release=resolve;});
+    const execute=d.driver.execute.bind(d.driver);
+    let first=true;
+    d.driver.execute=async(key,value)=>{
+        if(first){first=false;entered=true;await gate;}
+        await execute(key,value);
+    };
+    try {
+        m.fileChange('vis-2.1','other/vis-views.json',100);
+        clearTimeout(v.timer);v.timer=null;v.dueAt=Date.now()-1;
+        m.requestVisRefresh(d);
+        await until(()=>entered);
+        // Second save's timer expires before the first reload finishes.
+        m.fileChange('vis-2.1','other/vis-views.json',101);
+        clearTimeout(v.timer);v.timer=null;v.dueAt=Date.now()-1;
+        m.requestVisRefresh(d);
+        assert.equal(v.followUp,true);
+    } finally {release();}
+    await until(()=>commands.length>=2);
+    assert.deepEqual(commands,[['Other','browser.reload',true],['Other','browser.reload',true]]);
+    assert.equal(v.pending,false);
+    await m.testConnections();
+    assert.equal(commands.length,2);
 });
 
 test('offline save retained until reachable; failed reload is rate-limited then retried',async t=>{

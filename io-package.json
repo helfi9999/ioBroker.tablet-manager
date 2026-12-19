@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.2",
+    "version": "0.3.3",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -40,6 +40,10 @@
       }
     ],
     "news": {
+      "0.3.3": {
+        "en": "Android Client 0.2.9: optional automatic VIS recovery after WLAN or webserver outages",
+        "de": "Android-Client 0.2.9: optionale automatische VIS-Wiederherstellung nach WLAN- oder Webserverausfällen"
+      },
       "0.3.2": {
         "en": "Opt-in VIS-2 project save refresh and improved Client 0.2.8 viewport lock",
         "de": "Optionale VIS-2-Aktualisierung nach Projektspeicherung und verbesserte Client-0.2.8-Positionssperre"

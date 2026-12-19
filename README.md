@@ -12,6 +12,31 @@ Scanne den QR-Code mit deinem Android-Tablet, um die aktuelle APK zu öffnen:
 2. App öffnen, eigene VIS-Adresse eintragen, lokale REST-Steuerung einschalten und IP-Adresse sowie individuellen API-Token im ioBroker-Adapter eintragen. Token privat halten. Jedes Tablet erhält ein eigenes Geräteprofil.
 3. Im Client unter **Updates** optional die automatische Prüfung aktivieren. Neue Versionen herunterladen und als Update bestätigen (bestehende App nicht deinstallieren).
 
+**0.3.3 – Entwicklungs- und Testversion (Alpha).** Android-Client 0.2.9 (versionCode 11). Optionale automatische VIS-Wiederherstellung nach WLAN- und Webserver-Ausfällen.
+
+### VIS nach einem Ausfall automatisch wiederherstellen
+
+Auf dem Tablet das Vollbild mit Zurück verlassen → **Einstellungen** → **VIS nach Verbindungsausfall wiederherstellen** einschalten und speichern. Die Einstellung ist pro Gerät gespeichert und standardmäßig aus. Der Client prüft etwa alle 10 Sekunden im Vordergrund die zum eingestellten VIS-Startdokument gehörende Webadresse. Unterstützt werden die üblichen VIS-/VIS-2-Runtime-Adressen mit `/vis/`, `/vis/index.html`, `/vis-2/` oder `/vis-2/index.html` am konfigurierten Server (auch mit Projekt-Query und Ansichtsfragment).
+
+- Ist die Webadresse erreichbar, gibt es **keinen regelmäßigen Reload**. WLAN-Verlust, ein vorübergehender HTTP-Fehler der Hauptseite oder eine fehlgeschlagene Serverprüfung merken einen Wiederherstellungsbedarf vor.
+- Sobald das aktive WLAN und die Webadresse wieder erreichbar sind, lädt die App einmal die letzte passende VIS-URL inklusive Projekt und Ansicht neu. Die gespeicherte Startadresse, API-Token, Skalierung, Positionssperre, schwarze Überlagerung und Kamera-Einstellungen bleiben unverändert. Normale Navigation innerhalb der VIS bleibt möglich. Wenn die zuvor geöffnete Ansicht im Projekt nicht mehr existiert, kann VIS selbst eine andere wählen.
+- Bei erneuter Störung ist zwischen automatischen Neuladeversuchen eine Wartezeit von mindestens 30 Sekunden vorgesehen. Während eines normalen Hauptdokument-Ladevorgangs werden Prüfungen kurz zurückgestellt (höchstens 15 Sekunden). Die App wird nicht per WLAN eingeschaltet oder aus einem echten Android-Ruhezustand geweckt.
+- Die Prüfung läuft asynchron über das aktive WLAN, nicht über Mobilfunk. Sie fragt nur das bekannte VIS-Hauptdokument ohne Query und Fragment ab (HEAD, bei 405/501 GET-Response-Header), ohne Weiterleitungen, ohne Cache, ohne Weitergabe von REST-Token oder WebView-Anmeldedaten. HTTPS-Zertifikatsprüfungen bleiben unverändert. Bei einem blockierenden Antwortcode, Redirect oder TLS-/Anmeldefehler wird kein automatisches Neuladen erzwungen. Keine zusätzliche Android-Berechtigung notwendig. Bei bewusstem Navigieren zu anderen Webadressen wird keine alte VIS-Ansicht erzwungen. 
+- Die Automatik benötigt weder einen laufenden Tablet-Manager-Adapter noch ein ioBroker-Skript. Sie prüft jedoch die Erreichbarkeit des Webservers und Hauptseiten-Ladefehler, **nicht** den internen VIS-WebSocket oder einzelne Widgets. Ein sehr kurzer Ausfall zwischen Prüfungen oder eine reine Socket-Verbindungsstörung bei weiter erreichbarem Webserver kann unbemerkt bleiben. Keine regelmäßige Neuinstallation oder Hintergrundüberwachung. Server mit verpflichtender Anmeldung/Redirect auf den Probe-Endpunkt können die Prüfung blockieren; dann normal anmelden und die Startseite erneut öffnen.
+
+Neue nur lesbare Datenpunkte für den Tablet Manager Client unter `tablet-manager.0.<Gerät>.info`:
+
+| Datenpunkt | Bedeutung |
+|---|---|
+| visRecoveryEnabled | Automatische VIS-Wiederherstellung aktiviert |
+| visRecoveryStatus | off, idle, checking, waitingWifi, serverUnavailable, blocked, waitingRetry, reloading oder reachable |
+| visRecoveryPending | Wiederherstellung ausstehend |
+| visRecoveryLastReload | Zeitpunkt des letzten von der Automatik ausgelösten Neuladeversuchs (Unix-ms), 0 seit Start der Aktivität noch keiner |
+
+`reachable` bezeichnet einen erfolgreichen HTTP-Test, nicht die Garantie, dass alle Widgets und der interne VIS-Socket funktionieren. Bei ausbleibender Geräteverbindung sind die Werte wie andere Client-Telemetriewerte nicht aktuell; `info.online` beachten. Die letzten Werte der aktuell geöffneten Ansicht werden nur im Speicher der laufenden Aktivität gehalten; ein tatsächlicher App-/Tablet-Neustart lädt weiterhin die konfigurierte Startadresse.
+
+**Gerätetest:** Auf einer anderen VIS-Ansicht als der Startseite bleiben, WLAN am Tablet ca. 20–30 Sekunden ausschalten, dann wieder einschalten. Bei geöffneter App sollte die aktuelle VIS-Ansicht nach Erreichbarkeit zurückkehren. Prüfen, dass keine erneuten Reloads bei gesundem Server auftreten und die bisherigen Funktionen weiterarbeiten. Optional den Webserver in einem geplanten Wartungsfenster kurz stoppen/starten und dieselbe Prüfung durchführen. Die Java-Tests simulieren WLAN-/Server-Fehler, HTTP-Prüfungen, Fehlerseite, Ansichtserhalt und Retry-Cooldown. Der tatsächliche WebView-/WLAN-Verlauf auf Android muss noch am Gerät getestet werden.
+
 **0.3.2 – Entwicklungs- und Testversion (Alpha).** Android-Client 0.2.8 (versionCode 10). Automatische VIS-2-Aktualisierung nach Projektspeicherung und verbesserte Positionssperre.
 
 ### VIS-Aktualisierung pro Tablet
