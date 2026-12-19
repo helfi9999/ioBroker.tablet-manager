@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.6",
+    "version": "0.3.7",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -11,7 +11,7 @@
       "de": "Lokale Tablet-Steuerung mit erweiterbaren Gerätetreibern"
     },
     "authors": [
-      "Tablet Manager contributors"
+      "helfi9999 <helfi9999@gmail.com>"
     ],
     "licenseInformation": {
       "type": "free",
@@ -40,6 +40,10 @@
       }
     ],
     "news": {
+      "0.3.7": {
+        "en": "Separate Android client repository, updated project metadata and icon",
+        "de": "Eigenständiges Android-Client-Repository, aktualisierte Projektmetadaten und Logo"
+      },
       "0.3.6": {
         "en": "Display current tablet settings directly in Admin after reading; refresh overview after transfer",
         "de": "Aktuelle Tablet-Einstellungen nach dem Auslesen direkt im Admin anzeigen; Übersicht nach Übertragung aktualisieren"
@@ -112,7 +116,9 @@
         "en": "Initial Fully Kiosk driver and common state model",
         "de": "Erster Fully-Kiosk-Treiber und gemeinsames Datenpunktmodell"
       }
-    }
+    },
+    "extIcon": "https://raw.githubusercontent.com/helfi9999/ioBroker.tablet-manager/main/admin/tablet-manager.png",
+    "readme": "https://github.com/helfi9999/ioBroker.tablet-manager/blob/main/README.md"
   },
   "native": {
     "devices": [],

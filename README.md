@@ -1,12 +1,22 @@
 # Tablet Manager für ioBroker
 
+![Tablet Manager](admin/tablet-manager.png)
+
+**English:** Local tablet management for ioBroker, with support for Fully Kiosk and the dedicated Android client. Android source and APK releases are maintained in the [separate client repository](https://github.com/helfi9999/tablet-manager-android). Apple iOS/iPadOS is planned, not currently supported.
+
+**Deutsch:** Lokale Tablet-Verwaltung für ioBroker mit Fully Kiosk und eigenem Android-Client. Apple iOS/iPadOS ist als spätere Erweiterung geplant und wird derzeit nicht unterstützt.
+
+**0.3.7 – Alpha:** Projekttrennung, Logo und Metadaten. Die Adapter-API bleibt unverändert. Bestehende Android-Installationen bis 0.3.0 benötigen einmalig die signierte Übergangsversion 0.3.1 aus dem [bisherigen Repository](https://github.com/helfi9999/ioBroker.tablet-manager/releases). Nicht deinstallieren.
+
+Die nachfolgenden älteren Versionshinweise sind historisch; Android-Builds und Signierung erfolgen künftig im separaten Client-Repository.
+
 ## Android-App installieren
 
-**[Aktuelle signierte APK herunterladen](https://github.com/helfi9999/ioBroker.tablet-manager/releases/latest/download/Tablet-Manager-Client.apk)** · [Alle Releases](https://github.com/helfi9999/ioBroker.tablet-manager/releases)
+**[Aktuelle signierte APK herunterladen](https://github.com/helfi9999/tablet-manager-android/releases/latest/download/Tablet-Manager-Client.apk)** · [Alle Releases](https://github.com/helfi9999/tablet-manager-android/releases)
 
 Scanne den QR-Code mit deinem Android-Tablet, um die aktuelle APK zu öffnen:
 
-[<img src="docs/Tablet-Manager-Download-QR.png" alt="QR-Code zum Download des Tablet Manager Clients" width="220">](https://github.com/helfi9999/ioBroker.tablet-manager/releases/latest/download/Tablet-Manager-Client.apk)
+[<img src="docs/Tablet-Manager-Download-QR.png" alt="QR-Code zum Download des Tablet Manager Clients" width="220">](https://github.com/helfi9999/tablet-manager-android/releases/latest/download/Tablet-Manager-Client.apk)
 
 1. Android 7.1 oder neuer: APK herunterladen, über Downloads öffnen und die Installation bestätigen. Falls erforderlich die Installation aus der verwendeten Quelle vorübergehend zulassen.
 2. App öffnen, eigene VIS-Adresse eintragen, lokale REST-Steuerung einschalten und IP-Adresse sowie individuellen API-Token im ioBroker-Adapter eintragen. Token privat halten. Jedes Tablet erhält ein eigenes Geräteprofil.
@@ -127,7 +137,7 @@ Nach erfolgreichem Test-Build über den signierten Workflow auf main einen neuen
 
 ## Android-App-Veröffentlichungen ohne App-Store
 
-**Für Benutzer:** Die APKs werden unter [GitHub Releases](https://github.com/helfi9999/ioBroker.tablet-manager/releases) bereitgestellt, sobald der Maintainer einen Release veröffentlicht hat. Die erste Version mit der integrierten Updateprüfung muss einmalig als signiertes Update installiert werden.
+**Für Benutzer:** Die APKs werden unter [GitHub Releases](https://github.com/helfi9999/tablet-manager-android/releases) bereitgestellt, sobald der Maintainer einen Release veröffentlicht hat. Die erste Version mit der integrierten Updateprüfung muss einmalig als signiertes Update installiert werden.
 
 - Im Client Vollbild mit der Zurück-Taste verlassen → **Updates**. Dort installierte Version, letzte geprüfte verfügbare Version und Status sehen.
 - **Jetzt auf GitHub prüfen** startet eine manuelle Abfrage. Optional **Automatisch nach Updates suchen** einschalten (standardmäßig aus). In einer geöffneten App wird beim Start und anschließend frühestens nach 24 Stunden geprüft; nach Beenden/Neustart der Aktivität kann erneut geprüft werden. Der Schalter wird sofort gespeichert. Keine Hintergrunddienste, keine Push-Nachrichten.
@@ -508,4 +518,5 @@ Die Tests benötigen keine echte ioBroker-Instanz oder Hardware; Fully-Antworten
 0.2: FreeKiosk-Treiber (REST), Fähigkeiten je Treiber.  
 0.3: Laderegelung und automatische Helligkeit/Display.  
 0.4: MQTT und weitere HTTP-/ADB-Treiber.  
+Später: Apple iOS/iPadOS, abhängig von den verfügbaren Systemfunktionen.  
 1.0: Hardware- und Integrationstests, Migration, Veröffentlichung nach Repository-Prüfung.

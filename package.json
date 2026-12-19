@@ -1,8 +1,12 @@
 {
   "name": "iobroker.tablet-manager",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Extensible local tablet management for ioBroker",
-  "author": "Tablet Manager contributors",
+  "author": {
+    "name": "helfi9999",
+    "email": "helfi9999@gmail.com",
+    "url": "https://github.com/helfi9999"
+  },
   "license": "MIT",
   "main": "main.js",
   "type": "commonjs",
@@ -21,7 +25,8 @@
     "main.js",
     "io-package.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "docs"
   ],
   "keywords": [
     "iobroker",
@@ -29,5 +34,13 @@
     "tablet",
     "fully-kiosk",
     "smart-home"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/helfi9999/ioBroker.tablet-manager.git"
+  },
+  "homepage": "https://github.com/helfi9999/ioBroker.tablet-manager#readme",
+  "bugs": {
+    "url": "https://github.com/helfi9999/ioBroker.tablet-manager/issues"
+  }
 }
