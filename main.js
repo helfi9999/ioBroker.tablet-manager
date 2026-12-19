@@ -8,6 +8,7 @@ class TabletManagerAdapter extends Adapter {
         this.manager = new TabletManager(this);
         this.on('ready',()=>this.manager.start().catch(()=>this.log.error('Tablet Manager startup failed')));
         this.on('stateChange',(id,state)=>this.manager.stateChange(id,state).catch(()=>this.log.warn('State update failed')));
+        this.on('fileChange',(id,fileName,size)=>this.manager.fileChange(id,fileName,size));
         this.on('message',async obj=>{
             if (!obj?.callback || obj.command !== 'testConnections') return;
             try {

@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.0",
+    "version": "0.3.2",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -40,6 +40,14 @@
       }
     ],
     "news": {
+      "0.3.2": {
+        "en": "Opt-in VIS-2 project save refresh and improved Client 0.2.8 viewport lock",
+        "de": "Optionale VIS-2-Aktualisierung nach Projektspeicherung und verbesserte Client-0.2.8-Positionssperre"
+      },
+      "0.3.1": {
+        "en": "Android Client 0.2.7: optional main VIS viewport position lock while retaining widget touch input",
+        "de": "Android-Client 0.2.7: optionale VIS-Positionssperre der Hauptseite, normale Widget-Touchbedienung beibehalten"
+      },
       "0.3.0": {
         "en": "Android Client 0.2.6: per-device web rendering settings, page and font scaling, desktop view and optional pinch zoom",
         "de": "Android-Client 0.2.6: individuelle VIS-Darstellung, Seiten- und Schriftskalierung, Desktop-Ansicht und optionaler Fingerzoom"
@@ -105,7 +113,8 @@
     "chargers": [],
     "brightnessRules": [],
     "motionRules": [],
-    "cameraPollSeconds": 3
+    "cameraPollSeconds": 3,
+    "visRefreshRules": []
   },
   "encryptedNative": [
     "credential1",

@@ -1,6 +1,6 @@
 {
   "name": "iobroker.tablet-manager",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "description": "Extensible local tablet management for ioBroker",
   "author": "Tablet Manager contributors",
   "license": "MIT",

@@ -56,12 +56,12 @@ import java.util.concurrent.TimeoutException;
 
 public final class MainActivity extends Activity {
     private static final int API_PORT = 8765;
-    private static final String VERSION = "0.2.6";
+    private static final String VERSION = "0.2.8";
     private static final int CAMERA_PERMISSION = 240;
     private static final int BOOT_NOTIFICATION_PERMISSION = 241;
     private SharedPreferences prefs;
     private String token;
-    private WebView web;
+    private DashboardWebView web;
     private WebDisplayPolicy.Settings webDisplay;
     private String originalUserAgent;
     private boolean webDisplayDialogOpen;
@@ -178,7 +178,7 @@ public final class MainActivity extends Activity {
         toolbar.addView(statusRow);
         page.addView(toolbar, new LinearLayout.LayoutParams(-1, -2));
 
-        web = new WebView(this);
+        web = new DashboardWebView(this);
         WebSettings ws = web.getSettings();
         ws.setJavaScriptEnabled(true); // Required for VIS dashboards; load trusted LAN pages only.
         ws.setDomStorageEnabled(true);
@@ -197,6 +197,14 @@ public final class MainActivity extends Activity {
                 super.onPageStarted(view,url,favicon);
                 // Only full main-document navigation triggers this callback, not VIS hash routes.
                 if(webDisplay!=null&&webDisplay.reset&&isWebUrl(url))view.setInitialScale(webDisplay.initialScale);
+            }
+            @Override public void onPageCommitVisible(WebView view,String url) {
+                super.onPageCommitVisible(view,url);
+                if(webDisplay!=null&&webDisplay.lock&&isWebUrl(url))web.applyDocumentLock();
+            }
+            @Override public void onPageFinished(WebView view,String url) {
+                super.onPageFinished(view,url);
+                if(webDisplay!=null&&webDisplay.lock&&isWebUrl(url))web.applyDocumentLock();
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !isWebUrl(request.getUrl().toString());
@@ -262,18 +270,20 @@ public final class MainActivity extends Activity {
         return new WebDisplayPolicy.Settings(prefs.getBoolean("webZoomEnabled",d.zoom),
             prefs.getBoolean("webOverview",d.overview),prefs.getBoolean("webWideViewport",d.wide),
             WebDisplayPolicy.validScale(scale)?scale:d.initialScale,WebDisplayPolicy.validText(font)?font:d.textZoom,
-            prefs.getBoolean("webDesktopMode",d.desktop),prefs.getBoolean("webResetZoom",d.reset));
+            prefs.getBoolean("webDesktopMode",d.desktop),prefs.getBoolean("webResetZoom",d.reset),prefs.getBoolean("webPositionLock",d.lock));
     }
 
     private void applyWebDisplay(WebDisplayPolicy.Settings previous,WebDisplayPolicy.Settings next) {
         WebSettings ws=web.getSettings();
         // Keep all existing navigation, network and WebView security restrictions intact.
         webDisplay=next;
-        if(previous==null||previous.zoom!=next.zoom) {
-            ws.setSupportZoom(next.zoom);
-            ws.setBuiltInZoomControls(next.zoom);
+        if(previous==null||WebDisplayPolicy.effectiveZoom(previous)!=WebDisplayPolicy.effectiveZoom(next)) {
+            boolean zoom=WebDisplayPolicy.effectiveZoom(next);
+            ws.setSupportZoom(zoom);
+            ws.setBuiltInZoomControls(zoom);
             ws.setDisplayZoomControls(false);
         }
+        if(previous==null||previous.lock!=next.lock)web.setPositionLocked(next.lock);
         if(previous==null||previous.wide!=next.wide)ws.setUseWideViewPort(next.wide);
         if(previous==null||previous.overview!=next.overview)ws.setLoadWithOverviewMode(next.overview);
         if(previous==null||previous.textZoom!=next.textZoom)ws.setTextZoom(next.textZoom);
@@ -331,6 +341,10 @@ public final class MainActivity extends Activity {
             "Die Webseite erhält eine Desktop-Browserkennung; responsive Webseiten können dennoch mobil bleiben.",current.desktop);
         Switch reset=addDisplaySwitch(content,"Startzoom bei neuem Seitenaufruf",
             "Experimentell: Startskalierung beim Laden eines neuen Dokuments erneut anwenden. VIS-Ansichtswechsel per # zählen nicht dazu.",current.reset);
+        Switch lock=addDisplaySwitch(content,"VIS-Position fixieren",
+            "Äußeren Webseitenbereich oben links fixieren, auch bei Wischbewegungen. Fingerzoom ist aus. Schaltflächen, Schieberegler und interne Widget-Scrollbereiche bleiben bedienbar. Inhalte außerhalb des sichtbaren Ausschnitts können abgeschnitten sein.",current.lock);
+        zoom.setEnabled(!current.lock);
+        lock.setOnCheckedChangeListener((view,checked)->zoom.setEnabled(!checked));
         content.addView(text("Alle Werte gelten nur für dieses Tablet und werden gespeichert. Layoutänderungen laden die gerade angezeigte Seite erneut. Die VIS-Webseite und die Android-WebView-Version können die Zoomwirkung begrenzen.",13));
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle("VIS-Darstellung").setView(scroll)
             .setNegativeButton("Abbrechen",null).setNeutralButton("Standardwerte",null)
@@ -342,6 +356,7 @@ public final class MainActivity extends Activity {
                 zoom.setChecked(def.zoom);overview.setChecked(def.overview);wide.setChecked(def.wide);
                 scale.setText(Integer.toString(def.initialScale));font.setText(Integer.toString(def.textZoom));
                 desktop.setChecked(def.desktop);reset.setChecked(def.reset);
+                lock.setChecked(def.lock);zoom.setEnabled(!def.lock);
                 scale.setError(null);font.setError(null);
             });
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
@@ -353,14 +368,14 @@ public final class MainActivity extends Activity {
                     font.setError("50–200 eingeben");font.requestFocus();return;
                 }
                 WebDisplayPolicy.Settings next=new WebDisplayPolicy.Settings(zoom.isChecked(),overview.isChecked(),wide.isChecked(),
-                    newScale,newText,desktop.isChecked(),reset.isChecked());
+                    newScale,newText,desktop.isChecked(),reset.isChecked(),lock.isChecked());
                 WebDisplayPolicy.Settings previous=webDisplay;
                 boolean reload=WebDisplayPolicy.requiresReload(previous,next);
                 String page=web.getUrl();
                 prefs.edit().putBoolean("webZoomEnabled",next.zoom).putBoolean("webOverview",next.overview)
                     .putBoolean("webWideViewport",next.wide).putInt("webInitialScale",next.initialScale)
                     .putInt("webTextZoom",next.textZoom).putBoolean("webDesktopMode",next.desktop)
-                    .putBoolean("webResetZoom",next.reset).apply();
+                    .putBoolean("webResetZoom",next.reset).putBoolean("webPositionLock",next.lock).apply();
                 applyWebDisplay(previous,next);
                 dialog.dismiss();
                 if(reload&&isWebUrl(page))web.reload();
@@ -806,6 +821,7 @@ public final class MainActivity extends Activity {
         data.put("webTextZoom",webDisplay.textZoom);
         data.put("webDesktopMode",webDisplay.desktop);
         data.put("webResetZoom",webDisplay.reset);
+        data.put("webPositionLock",webDisplay.lock);
         data.put("updateAutoCheck",prefs.getBoolean(AUTO_UPDATE_CHECK,false));
         data.put("updateCheckStatus",updateStatus);
         data.put("latestAppVersion",latestVersion==null?"":latestVersion);

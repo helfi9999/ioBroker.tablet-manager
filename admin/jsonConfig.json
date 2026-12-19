@@ -842,6 +842,104 @@
         }
       }
     },
+    "visRefreshTab": {
+      "type": "panel",
+      "label": {
+        "en": "VIS refresh",
+        "de": "VIS-Aktualisierung"
+      },
+      "items": {
+        "_help": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Add one row per tablet. When the selected VIS-2 project is saved, reload that tablet after the delay. Normal state updates are not affected.",
+            "de": "Pro Tablet eine Zeile anlegen. Beim Speichern des ausgewählten VIS-2-Projekts wird dieses Tablet nach der Wartezeit neu geladen. Normale Datenpunktänderungen lösen kein Neuladen aus."
+          }
+        },
+        "visRefreshRules": {
+          "type": "table",
+          "sm": 12,
+          "label": {
+            "en": "Automatic VIS refresh per tablet",
+            "de": "Automatische VIS-Aktualisierung pro Tablet"
+          },
+          "items": [
+            {
+              "attr": "device",
+              "type": "text",
+              "title": {
+                "en": "Device name",
+                "de": "Gerätename"
+              },
+              "default": "",
+              "width": 180
+            },
+            {
+              "attr": "enabled",
+              "type": "checkbox",
+              "title": {
+                "en": "Automatic",
+                "de": "Automatik"
+              },
+              "default": false,
+              "width": 100
+            },
+            {
+              "attr": "instance",
+              "type": "number",
+              "title": {
+                "en": "VIS-2 instance",
+                "de": "VIS-2 Instanz"
+              },
+              "default": 0,
+              "width": 120,
+              "min": 0,
+              "max": 999
+            },
+            {
+              "attr": "project",
+              "type": "text",
+              "title": {
+                "en": "VIS project",
+                "de": "VIS-Projekt"
+              },
+              "default": "main",
+              "width": 180
+            },
+            {
+              "attr": "delaySeconds",
+              "type": "number",
+              "title": {
+                "en": "Delay (seconds)",
+                "de": "Wartezeit (Sekunden)"
+              },
+              "default": 5,
+              "width": 160,
+              "min": 1,
+              "max": 120
+            }
+          ],
+          "uniqueColumns": [
+            "device"
+          ],
+          "showFirstAddOnTop": true,
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "device"
+        },
+        "_details": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Use the exact device and project names. Instance 0 means vis-2.0. Multiple saves reset the delay. Only the matching currently displayed VIS-2 project is reloaded; offline tablets retry when reachable while this adapter is running.",
+            "de": "Exakte Geräte- und Projektnamen eintragen. Instanz 0 bedeutet vis-2.0. Mehrere Speichervorgänge starten die Wartezeit neu. Nur das passende aktuell angezeigte VIS-2-Projekt wird neu geladen; bei nicht erreichbaren Tablets erfolgt der Versuch bei Wiederverbindung, solange der Adapter läuft."
+          }
+        }
+      }
+    },
     "settingsTab": {
       "type": "panel",
       "label": {
