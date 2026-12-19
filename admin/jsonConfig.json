@@ -1,4 +1,5 @@
 {
+  "i18n": false,
   "type": "tabs",
   "items": {
     "devicesTab": {
@@ -359,6 +360,141 @@
           },
           "sm": 6,
           "visible": false
+        }
+      }
+    },
+    "chargerTab": {
+      "type": "panel",
+      "label": {
+        "en": "Charger",
+        "de": "Ladegerät"
+      },
+      "items": {
+        "_help": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Add one row per tablet. Enter its exact name from Devices. Select the writable boolean switch of its dedicated smart socket. Off leaves the socket unchanged.",
+            "de": "Pro Tablet eine Zeile anlegen. Gerätenamen exakt wie unter Geräte eintragen. Den schreibbaren Ein/Aus-Datenpunkt (Boolean) der eigenen Steckdose auswählen. Aus lässt die Steckdose unverändert."
+          }
+        },
+        "chargers": {
+          "type": "table",
+          "sm": 12,
+          "label": {
+            "en": "Charging control per tablet",
+            "de": "Ladesteuerung pro Tablet"
+          },
+          "showFirstAddOnTop": true,
+          "uniqueColumns": [
+            "device"
+          ],
+          "useCardFor": [
+            "xs",
+            "sm"
+          ],
+          "titleAttribute": "device",
+          "items": [
+            {
+              "attr": "device",
+              "type": "text",
+              "title": {
+                "en": "Device name",
+                "de": "Gerätename"
+              },
+              "default": "",
+              "width": 170
+            },
+            {
+              "attr": "mode",
+              "type": "select",
+              "title": {
+                "en": "Mode",
+                "de": "Betriebsart"
+              },
+              "default": "off",
+              "width": 150,
+              "options": [
+                {
+                  "value": "off",
+                  "label": {
+                    "en": "Off",
+                    "de": "Aus"
+                  }
+                },
+                {
+                  "value": "auto",
+                  "label": {
+                    "en": "Automatic",
+                    "de": "Automatisch"
+                  }
+                },
+                {
+                  "value": "manual",
+                  "label": {
+                    "en": "Manual",
+                    "de": "Manuell"
+                  }
+                }
+              ]
+            },
+            {
+              "attr": "switchId",
+              "type": "objectId",
+              "title": {
+                "en": "Socket switch",
+                "de": "Steckdosen-Datenpunkt"
+              },
+              "default": "",
+              "width": 370,
+              "customFilter": {
+                "common": {
+                  "type": "boolean",
+                  "write": true
+                }
+              }
+            },
+            {
+              "attr": "min",
+              "type": "number",
+              "title": {
+                "en": "Charge at ≤ (%)",
+                "de": "Ein bei ≤ (%)"
+              },
+              "default": 25,
+              "min": 0,
+              "max": 99,
+              "width": 125
+            },
+            {
+              "attr": "max",
+              "type": "number",
+              "title": {
+                "en": "Stop at ≥ (%)",
+                "de": "Aus bei ≥ (%)"
+              },
+              "default": 80,
+              "min": 1,
+              "max": 100,
+              "width": 125
+            }
+          ]
+        },
+        "_auto": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Automatic: switch on at or below the lower limit, switch off at or above the upper limit. Between limits, keep the current socket state. No automatic changes without fresh valid battery data.",
+            "de": "Automatisch: bei der unteren Grenze oder darunter einschalten, bei der oberen Grenze oder darüber ausschalten. Dazwischen bleibt die Steckdose unverändert. Ohne aktuelle gültige Akkuwerte wird nicht automatisch geschaltet."
+          }
+        },
+        "_manual": {
+          "type": "staticText",
+          "sm": 12,
+          "text": {
+            "en": "Manual: use the charger.power state under Objects or in VIS. Thresholds are ignored. Use a separate socket for each tablet; disable competing charging rules.",
+            "de": "Manuell: unter Objekte oder in VIS den Datenpunkt charger.power schalten. Grenzen werden ignoriert. Jedes Tablet benötigt eine eigene Steckdose; konkurrierende Laderegeln deaktivieren."
+          }
         }
       }
     },

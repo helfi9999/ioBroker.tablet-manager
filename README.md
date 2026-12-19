@@ -1,4 +1,31 @@
 # Tablet Manager für ioBroker
+
+**0.2.1 – Entwicklungs- und Testversion (Alpha).** Neu: individuelle Ladesteuerung für Fully Kiosk und Tablet Manager Client. Die Android-App 0.2.0 bleibt unverändert. Die bisherige Admin-Schema-Warnung wegen fehlendem `i18n` wird adressiert.
+
+## Ladesteuerung (ab 0.2.1)
+
+Im ioBroker Admin unter **Instanzen → tablet-manager.0 → Ladegerät** je Tablet eine Zeile hinzufügen. Den exakten Gerätenamen aus dem Reiter Geräte eintragen (z. B. Samsung). Eine eigene schaltbare Steckdose mit einem les- und schreibbaren Boolean-Datenpunkt auswählen. Beispielwerte (frei änderbar): Einschalten bei 25 %, Ausschalten bei 80 %. Die untere Grenze muss in der Automatik kleiner als die obere sein.
+
+| Betriebsart | Verhalten |
+|---|---|
+| Aus (Standard) | Keine Steuerung, die Steckdose bleibt unverändert. |
+| Automatisch | Akku kleiner/gleich unterer Grenze: einschalten; Akku größer/gleich oberer Grenze: ausschalten. Zwischen den Grenzen bleibt der Zustand erhalten. |
+| Manuell | Keine Akkuautomatik. Über den Datenpunkt `tablet-manager.0.Samsung.charger.power` (oder eine VIS-Schaltfläche darauf) kann die Steckdose ein- und ausgeschaltet werden. Akku-Grenzen werden ignoriert. |
+
+Jedes Gerät kann eine eigene Betriebsart und eigene Grenzen haben. Die Werte werden im Reiter Ladegerät gespeichert; die Instanz übernimmt diese beim Neustart. Eigene Datenpunkte im Kanal `charger`:
+
+- `mode`, `minBattery`, `maxBattery`, `switchId`: aktuelle Konfiguration (lesen).
+- `power`: bestätigter Zustand des Steckdosen-Datenpunkts; nur in Manuell schreibbar. Bei fehlender Bestätigung oder unterbrochener Verbindung zur Steckdose kann der Wert unbekannt (`null`) sein. Die Rückmeldung erfolgt spätestens bei der nächsten regulären Abfrage, sofern die Steckdose bestätigt.
+- `status`: `off`, `auto`, `manual`, `waitingForBattery` (keine gültige aktuelle Akkuinformation), `awaitingConfirmation` (Schaltbefehl ausstehend), `invalidSwitch`, `switchUnavailable`, `switchError`, `manualCommandRejected`, `waiting` oder `inactive`.
+
+Die Automatik verwendet ausschließlich den bei der aktuellen erfolgreichen Tablet-Abfrage gemeldeten Akkustand. Bei Ausfall oder ungültigen Werten wird der Steckdosen-Zustand nicht automatisch geändert. Manuell ist auch bei ausgeschaltetem/nicht erreichbarem Tablet möglich, wenn die Steckdose einen gültigen bestätigten Zustand meldet. Der Adapter schreibt Schaltbefehle mit `ack=false` und wartet auf die Bestätigung durch den Steckdosen-Adapter. Bei Beenden, deaktivierten Geräten oder fehlender Konfiguration wird die Steckdose nicht umgeschaltet. Schaltbefehle können bei fehlgeschlagenen/zeitverzögerten Rückmeldungen unbestätigt bleiben.
+
+**Voraussetzungen:** Eine geeignete einzeln schaltbare Steckdose pro Tablet (z. B. über Zigbee, Shelly oder MQTT), deren Boolean-Schaltzustand tatsächlich bestätigt wird. Keine gemeinsam genutzte Steckdose innerhalb der Instanz und keine konkurrierenden automatischen Laderegeln für dieselbe Steckdose (z. B. im alten fully-tablet-control-Adapter). Die Steckdosen-Regelung ist keine Hardware-Schutzschaltung. Sie kann ein leeres Tablet bei Verbindungsverlust nicht automatisch anhand eines alten Akkustands wieder aufladen. Vor dauerhafter automatischer Nutzung die Schaltfunktion und die Rückmeldung an der tatsächlichen Steckdose beobachten. Nur geeignete unbeschädigte Ladegeräte einsetzen.
+
+**Update:** Delta-ZIP im übergeordneten Projektverzeichnis entpacken; Git- und Android-Workflow-Dateien bleiben unverändert. `npm test` ausführen, Änderungen committen und nach GitHub pushen. Anschließend den ioBroker-Adapter erneut über die GitHub-URL installieren. Für 0.2.1 muss keine neue Android-APK gebaut oder installiert werden. Die neuen Laderegeln wurden mit simulierten Geräten und Steckdosen getestet, noch nicht mit einer realen Steckdose.
+
+---
+
 **0.2.0 – Entwicklungs- und Testversion (Alpha).** Neu: Der eigene Tablet Manager Client für Android ab 7.1 (API 25), ohne Fully-PLUS-Lizenz. Fully Kiosk bleibt als separater Treiber unterstützt. Der neue Client läuft lokal ohne Cloud oder weitere ioBroker-Adapter.
 
 ## Update 0.2.0 und Android-Client
