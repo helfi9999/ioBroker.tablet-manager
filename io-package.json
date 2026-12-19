@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager"
@@ -40,6 +40,10 @@
       }
     ],
     "news": {
+      "0.2.0": {
+        "en": "Add native Tablet Manager Client driver and Android 7.1 client project",
+        "de": "Eigener Tablet Manager Client-Treiber und Android-7.1-App-Projekt"
+      },
       "0.1.0": {
         "en": "Initial Fully Kiosk driver and common state model",
         "de": "Erster Fully-Kiosk-Treiber und gemeinsames Datenpunktmodell"

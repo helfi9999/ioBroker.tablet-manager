@@ -11,8 +11,8 @@
         "_desc": {
           "type": "staticText",
           "text": {
-            "en": "Add your tablets. Assign each device a credential profile from the Credentials tab.",
-            "de": "Füge Tablets hinzu. Weise jedem Gerät ein Zugangsprofil aus dem Reiter Zugangsdaten zu."
+            "en": "Assign a credential profile to each tablet. Fully: port 2323. Tablet Manager Client: HTTP, port 8765, API token from the app.",
+            "de": "Je Tablet Zugangsprofil zuweisen. Fully: Port 2323. Tablet Manager Client: HTTP, Port 8765, API-Token aus der App."
           },
           "sm": 12
         },
@@ -58,6 +58,13 @@
                   "label": {
                     "en": "Fully Kiosk",
                     "de": "Fully Kiosk"
+                  }
+                },
+                {
+                  "value": "client",
+                  "label": {
+                    "en": "Tablet Manager Client",
+                    "de": "Tablet Manager Client"
                   }
                 }
               ],
@@ -277,8 +284,8 @@
           "type": "staticText",
           "sm": 12,
           "text": {
-            "en": "Enter the Fully Remote Admin password or API token for each profile. Profiles may be shared by multiple devices.",
-            "de": "Fully-Remote-Admin-Passwort oder API-Token je Profil eintragen. Mehrere Geräte können ein Profil gemeinsam nutzen."
+            "en": "Enter the Fully Remote Admin password, Fully API token or Tablet Manager Client API token.",
+            "de": "Fully-Remote-Admin-Passwort, Fully-API-Token oder API-Token des Tablet Manager Clients eintragen."
           }
         },
         "credential1": {

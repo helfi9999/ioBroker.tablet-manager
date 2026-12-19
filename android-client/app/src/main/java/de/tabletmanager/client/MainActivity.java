@@ -1,0 +1,418 @@
+package de.tabletmanager.client;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.Uri;
+import android.os.BatteryManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.PowerManager;
+import android.speech.tts.TextToSpeech;
+import android.util.Base64;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.Toast;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.security.SecureRandom;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+public final class MainActivity extends Activity {
+    private static final int API_PORT = 8765;
+    private static final String VERSION = "0.1.0";
+    private SharedPreferences prefs;
+    private String token;
+    private WebView web;
+    private LinearLayout toolbar;
+    private FrameLayout root;
+    private View blank;
+    private TextView statusLabel;
+    private TextToSpeech tts;
+    private boolean ttsReady;
+    private boolean settingsOpen;
+    private boolean blanked;
+    private int brightness = 60;
+    private boolean fullscreen;
+    private LocalApiServer api;
+    private InetAddress boundAddress;
+    private boolean resumed;
+    private int apiGeneration;
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        prefs = getSharedPreferences("tablet-manager", MODE_PRIVATE);
+        token = prefs.getString("token", "");
+        if (token.length() < 32) {
+            byte[] bytes = new byte[32];
+            new SecureRandom().nextBytes(bytes);
+            token = Base64.encodeToString(bytes, Base64.NO_WRAP | Base64.NO_PADDING | Base64.URL_SAFE);
+            prefs.edit().putString("token", token).apply();
+        }
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        makeUi();
+        applyBrightness(Math.max(1, Math.min(100, prefs.getInt("brightness", 60))));
+        tts = new TextToSpeech(this, status -> ttsReady = status == TextToSpeech.SUCCESS);
+        String url = prefs.getString("startUrl", "");
+        if (isWebUrl(url)) web.loadUrl(url);
+        else web.loadDataWithBaseURL(null, "<html><body style='background:#f5f7fb;color:#143962;font-family:sans-serif;padding:32px'><h2>Tablet Manager Client</h2><p>Öffne Einstellungen und gib die URL deiner ioBroker-Visualisierung ein.</p></body></html>", "text/html", "UTF-8", null);
+    }
+
+    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+    private TextView text(String value, int size) {
+        TextView v = new TextView(this);
+        v.setText(value);
+        v.setTextColor(Color.rgb(20, 57, 98));
+        v.setTextSize(size);
+        return v;
+    }
+    private Button button(String text, View.OnClickListener action) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setOnClickListener(action);
+        return b;
+    }
+
+    private void makeUi() {
+        root = new FrameLayout(this);
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        toolbar = new LinearLayout(this);
+        toolbar.setOrientation(LinearLayout.VERTICAL);
+        toolbar.setPadding(dp(12), dp(6), dp(12), dp(6));
+        toolbar.setBackgroundColor(Color.rgb(239, 244, 250));
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = text("Tablet Manager", 19);
+        row.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        row.addView(button("Einstellungen", v -> settings()));
+        row.addView(button("Vollbild", v -> setFullscreen(true)));
+        toolbar.addView(row);
+        statusLabel = text("Lokale Steuerung aus", 13);
+        toolbar.addView(statusLabel);
+        page.addView(toolbar, new LinearLayout.LayoutParams(-1, -2));
+
+        web = new WebView(this);
+        WebSettings ws = web.getSettings();
+        ws.setJavaScriptEnabled(true); // Required for VIS dashboards; load trusted LAN pages only.
+        ws.setDomStorageEnabled(true);
+        ws.setAllowFileAccess(false);
+        ws.setAllowContentAccess(false);
+        ws.setAllowFileAccessFromFileURLs(false);
+        ws.setAllowUniversalAccessFromFileURLs(false);
+        ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        ws.setJavaScriptCanOpenWindowsAutomatically(false);
+        ws.setSupportMultipleWindows(false);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !isWebUrl(request.getUrl().toString());
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !isWebUrl(url);
+            }
+            // Default SSL behavior remains fail-closed. No JavaScript bridge is exposed.
+        });
+        page.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        blank = new View(this);
+        blank.setBackgroundColor(Color.BLACK);
+        blank.setContentDescription("Bildschirm ausgeblendet. Tippen zum Einblenden.");
+        blank.setOnClickListener(v -> setBlank(false));
+        blank.setVisibility(View.GONE);
+        root.addView(blank, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
+        if (Build.VERSION.SDK_INT >= 35) {
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                if (!fullscreen && !blanked) v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                    insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+                else v.setPadding(0,0,0,0);
+                return insets;
+            });
+            root.requestApplyInsets();
+        }
+    }
+
+    private static boolean isWebUrl(String value) {
+        if (value == null || value.length() > 4096 || value.isEmpty() || java.util.regex.Pattern.compile("[\\s\\p{Cntrl}]").matcher(value).find()) return false;
+        try {
+            Uri u = Uri.parse(value);
+            String scheme = u.getScheme();
+            return ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
+                && u.getHost() != null && !u.getHost().isEmpty() && u.getUserInfo() == null;
+        } catch (Exception e) { return false; }
+    }
+
+    private void settings() {
+        if (settingsOpen) return;
+        settingsOpen = true;
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(22), dp(10), dp(22), dp(12));
+        scroll.addView(content);
+        content.addView(text("VIS / VIS-2 Startadresse", 15));
+        EditText url = new EditText(this);
+        url.setSingleLine(true);
+        url.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        url.setHint("http://iobroker:8082/...");
+        url.setText(prefs.getString("startUrl",""));
+        content.addView(url);
+        Switch enabled = new Switch(this);
+        enabled.setText("Lokale REST-Steuerung erlauben");
+        enabled.setChecked(prefs.getBoolean("apiEnabled", false));
+        content.addView(enabled);
+        InetAddress local = wifiAddress();
+        content.addView(text("WLAN-Adresse: " + (local == null ? "Kein WLAN" : local.getHostAddress()) + ":" + API_PORT, 14));
+        content.addView(text("API-Token (privat halten)", 15));
+        TextView secret = text(token, 14);
+        secret.setTextIsSelectable(true);
+        content.addView(secret);
+        content.addView(button("Token kopieren", v -> {
+            ClipboardManager cm = (ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Tablet Manager API-Token", token));
+            Toast.makeText(this, "Token kopiert – vertraulich behandeln", Toast.LENGTH_SHORT).show();
+        }));
+        content.addView(text("Die API verwendet HTTP über WLAN. Keine Portfreigaben ins Internet; nur im geschützten Netz nutzen. Vollbild ist kein gesperrter Kiosk-Modus.", 13));
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Geräteeinstellungen").setView(scroll)
+            .setNegativeButton("Abbrechen", null).setPositiveButton("Speichern", null).create();
+        dialog.setOnDismissListener(d -> settingsOpen = false);
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String address = url.getText().toString().trim();
+            if (!address.isEmpty() && !isWebUrl(address)) {
+                url.setError("Gültige HTTP- oder HTTPS-Adresse eingeben");
+                return;
+            }
+            prefs.edit().putString("startUrl", address).putBoolean("apiEnabled", enabled.isChecked()).apply();
+            if (isWebUrl(address)) web.loadUrl(address);
+            if (enabled.isChecked()) startApi(); else stopApi();
+            dialog.dismiss();
+        }));
+        dialog.show();
+    }
+
+    private InetAddress wifiAddress() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
+            Network n = cm.getActiveNetwork();
+            if (n == null) return null;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(n);
+            if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return null;
+            LinkProperties props = cm.getLinkProperties(n);
+            if (props == null) return null;
+            for (LinkAddress address : props.getLinkAddresses()) {
+                InetAddress ip = address.getAddress();
+                if (ip instanceof Inet4Address && ip.isSiteLocalAddress()) return ip;
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private void startApi() {
+        if (!resumed) return;
+        InetAddress address = wifiAddress();
+        if (api != null && address != null && address.equals(boundAddress)) return;
+        stopApi();
+        if (address == null) {
+            statusLabel.setText("REST-Steuerung aus: privates WLAN nicht verfügbar");
+            return;
+        }
+        final int generation = apiGeneration;
+        final String secret = token;
+        statusLabel.setText("REST-Steuerung wird gestartet …");
+        new Thread(() -> {
+            try {
+                LocalApiServer listener = new LocalApiServer(address, API_PORT, secret, new LocalApiServer.Handler() {
+                    private void checkActive() {
+                        if (!resumed || generation != apiGeneration) throw new IllegalStateException("API stopped");
+                    }
+                    @Override public String status() throws Exception {
+                        return onUi(() -> { checkActive(); return deviceStatus(); });
+                    }
+                    @Override public String command(String data) throws Exception {
+                        return onUi(() -> { checkActive(); return execute(data); });
+                    }
+                });
+                runOnUiThread(() -> {
+                    if (!resumed || generation != apiGeneration) listener.close();
+                    else {
+                        api = listener;
+                        boundAddress = address;
+                        statusLabel.setText("REST-Steuerung aktiv · " + address.getHostAddress() + ":" + API_PORT);
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    if (generation == apiGeneration)
+                        statusLabel.setText("REST-Steuerung konnte nicht gestartet werden (Port/WLAN prüfen)");
+                });
+            }
+        }, "tablet-manager-listener-setup").start();
+    }
+
+    private void stopApi() {
+        apiGeneration++;
+        if (api != null) api.close();
+        api = null;
+        boundAddress = null;
+        if (statusLabel != null) statusLabel.setText("Lokale Steuerung aus");
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        resumed = true;
+        if (prefs != null && prefs.getBoolean("apiEnabled", false)) startApi();
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        // Alpha: deliberately do not offer device control once the client is no longer foreground.
+        resumed = false;
+        stopApi();
+    }
+
+    @Override protected void onDestroy() {
+        stopApi();
+        if (tts != null) { tts.stop(); tts.shutdown(); }
+        if (web != null) web.destroy();
+        super.onDestroy();
+    }
+
+    private <T> T onUi(Callable<T> action) throws Exception {
+        FutureTask<T> task = new FutureTask<>(action);
+        runOnUiThread(task);
+        try { return task.get(3, TimeUnit.SECONDS); }
+        catch (TimeoutException e) { task.cancel(false); throw e; }
+        catch (ExecutionException e) {
+            if (e.getCause() instanceof Exception) throw (Exception)e.getCause();
+            throw e;
+        }
+    }
+
+    private void setFullscreen(boolean enable) {
+        fullscreen = enable;
+        applyChrome();
+    }
+    private void applyChrome() {
+        boolean hide = fullscreen || blanked;
+        toolbar.setVisibility(hide ? View.GONE : View.VISIBLE);
+        if (hide) {
+            getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        } else getWindow().getDecorView().setSystemUiVisibility(0);
+        root.requestApplyInsets();
+    }
+    private void applyBrightness(int value) {
+        brightness = value;
+        WindowManager.LayoutParams attrs = getWindow().getAttributes();
+        attrs.screenBrightness = blanked ? 0.01f : value / 100f;
+        getWindow().setAttributes(attrs);
+        prefs.edit().putInt("brightness", value).apply();
+    }
+    private void setBlank(boolean value) {
+        blanked = value;
+        blank.setVisibility(value ? View.VISIBLE : View.GONE);
+        applyBrightness(brightness);
+        applyChrome();
+    }
+    @Override public void onBackPressed() {
+        if (blanked) setBlank(false);
+        else if (fullscreen) setFullscreen(false);
+        else if (web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    private String deviceStatus() throws JSONException {
+        JSONObject data = new JSONObject();
+        data.put("apiVersion", 1);
+        data.put("model", Build.MODEL);
+        data.put("appVersion", VERSION);
+        data.put("androidVersion", Build.VERSION.RELEASE);
+        data.put("brightness", brightness);
+        data.put("blanked", blanked);
+        PowerManager power = (PowerManager)getSystemService(Context.POWER_SERVICE);
+        if (power != null) data.put("screenOn", power.isInteractive());
+        String current = web.getUrl();
+        if (isWebUrl(current)) data.put("url", current);
+        Intent battery = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        if (battery != null) {
+            int level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = battery.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+            if (level >= 0 && scale > 0) data.put("batteryLevel", Math.round(100f * level / scale));
+            int plugged = battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1);
+            if (plugged >= 0) data.put("plugged", plugged > 0);
+            if (battery.hasExtra(BatteryManager.EXTRA_TEMPERATURE))
+                data.put("batteryTemperature", battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0);
+        }
+        return data.toString();
+    }
+
+    private String execute(String payload) throws Exception {
+        JSONObject command;
+        try { command = new JSONObject(payload); }
+        catch (JSONException e) { throw new LocalApiServer.BadRequest("Invalid JSON"); }
+        String id = command.optString("command", "");
+        Object value = command.opt("value");
+        switch (id) {
+            case "display.blank":
+                if (!(value instanceof Boolean)) throw new LocalApiServer.BadRequest("Bad value");
+                setBlank((Boolean)value);
+                break;
+            case "display.brightness":
+                if (!(value instanceof Number)) throw new LocalApiServer.BadRequest("Bad value");
+                double n = ((Number)value).doubleValue();
+                if (n < 1 || n > 100 || n != Math.floor(n)) throw new LocalApiServer.BadRequest("Bad brightness");
+                applyBrightness((int)n);
+                break;
+            case "browser.url":
+                if (!(value instanceof String) || !isWebUrl((String)value)) throw new LocalApiServer.BadRequest("Bad URL");
+                web.loadUrl((String)value);
+                break;
+            case "browser.reload":
+                if (!Boolean.TRUE.equals(value)) throw new LocalApiServer.BadRequest("Bad value");
+                web.reload();
+                break;
+            case "commands.speak":
+                if (!(value instanceof String) || ((String)value).trim().isEmpty() || ((String)value).length() > 1000)
+                    throw new LocalApiServer.BadRequest("Bad speech");
+                if (!ttsReady || tts == null || tts.speak((String)value, TextToSpeech.QUEUE_FLUSH, null, "tablet-manager") == TextToSpeech.ERROR)
+                    throw new IllegalStateException("TTS unavailable");
+                break;
+            default:
+                throw new LocalApiServer.BadRequest("Unsupported command");
+        }
+        return "{\"ok\":true}";
+    }
+}

@@ -1,4 +1,57 @@
 # Tablet Manager für ioBroker
+**0.2.0 – Entwicklungs- und Testversion (Alpha).** Neu: Der eigene Tablet Manager Client für Android ab 7.1 (API 25), ohne Fully-PLUS-Lizenz. Fully Kiosk bleibt als separater Treiber unterstützt. Der neue Client läuft lokal ohne Cloud oder weitere ioBroker-Adapter.
+
+## Update 0.2.0 und Android-Client
+
+- Der bestehende Adapter und die Fully-Datenpunkte bleiben erhalten.
+- Neu: der Treiber **Tablet Manager Client**, Quellcode unter `android-client/` und ein GitHub Actions-Workflow, der eine Debug-APK erzeugt.
+- Die Android-App ist ORIGINAL und nutzt Android WebView; sie ist weder Fully Kiosk noch FreeKiosk.
+- Unterstützt: VIS-Start-URL, Browsernavigation/Reload, App-Helligkeit (1–100 %), lokales Ausblenden der Anzeige, Sprachausgabe, Batterie/Temperatur/Netzteil/Modell/Android-Version und physischer Display-Status (nur lesen). Schwarzes Ausblenden ist KEIN physisches Ausschalten des Displays. Die App muss im Vordergrund geöffnet bleiben. Es ist noch kein abgesperrter Kiosk-Modus, kein Autostart und keine Kamera/Bewegungserkennung, kein MQTT, kein FreeKiosk und keine automatische Ladesteuerung implementiert.
+- Ziel: Android 7.1+, kostenlos; veraltete Android-Versionen nur im geschützten Heimnetz nutzen. Alte WebView-Versionen können moderne VIS-Projekte einschränken.
+- Android-Code und Debug-APK noch nicht im Android-SDK bzw. auf einem echten Gerät verifiziert; Java-HTTP-Protokoll und ioBroker-Treiber separat getestet.
+- Für den ersten Test weiterhin Fully installiert lassen und neue Geräte-ID, z. B. `Samsung-Client`, verwenden. Nicht beide Apps gleichzeitig automatisiert steuern.
+
+### Update im bestehenden Git-Repository
+
+Im vorhandenen Projektverzeichnis muss vor dem Update ein sauberer Git-Status vorliegen. Das Update-ZIP enthält den aktualisierten Ordner `ioBroker.tablet-manager`. Entpacke es im **übergeordneten Verzeichnis** des Projekts. Das vorhandene `.git` bleibt erhalten. Dann im Projektordner:
+
+```bash
+npm test
+git add .
+git commit -m "Add Tablet Manager Android Client v0.2.0"
+git push origin main
+```
+
+Der Workflow **Android Client APK** unter **Actions** wird nach dem GitHub-Push für die neuen Android-Dateien automatisch gestartet. Nach erfolgreichem Build den Artifact **Tablet-Manager-Client-debug** herunterladen, ZIP entpacken und `app-debug.apk` aus eigener vertrauenswürdiger Quelle auf das Tablet kopieren und installieren. Der GitHub-Build ist noch ungetestet; gegebenenfalls Fehlermeldung im Actions-Protokoll prüfen. Der Debug-Build ist für Tests, nicht für Veröffentlichung. Unterschiedliche temporäre Debug-Signaturen können bei Updates zur Neuinstallation (und Verlust der App-Einstellungen) zwingen; für dauerhafte Updates einen eigenen Keystore sicher verwalten.
+
+### Android-App einrichten
+
+1. App **Tablet Manager Client** öffnen. Unter Einstellungen die lokale HTTP/HTTPS-URL der VIS/ VIS-2 eingeben; REST-Steuerung aktivieren.
+2. Die App zeigt WLAN-Adresse und zufällig erzeugten API-Token; diesen nur vertraulich im eigenen ioBroker speichern. Standardport **8765**. Die Schnittstelle bindet nur an die private IPv4-Adresse der aktiven WLAN-Verbindung; HTTP ist nicht transportverschlüsselt, keine Internet-Portfreigaben. Die Steuerung stoppt, sobald die App in den Hintergrund wechselt.
+3. Auf der ioBroker-Instanz einen neuen Geräte-Eintrag **Samsung-Client** anlegen: Treiber Tablet Manager Client, IP des Tablets, Port 8765 (statt Standardwert 2323 für Fully), Protokoll HTTP, Anmeldung API-Token, separates Zugangsprofil. API-Modus ist beim Client irrelevant.
+4. Zugangsprofil mit dem App-Token füllen; speichern, Verbindung prüfen. Kein PLUS-Abo erforderlich.
+5. Die bisherigen Fully-Geräte unverändert lassen. Wenn die neue App auf demselben Tablet läuft, konkurrierende Steuerung des alten Adapters deaktivieren.
+
+Der Client unterstützt `display.blank` (schwarze Anzeige, zum Aufwecken antippen), `display.brightness` (1–100 Prozent, App-Fensterhelligkeit), `display.power` (nur tatsächlicher interaktiver Zustand, nicht schreibbar), `info.androidVersion`, `info.batteryTemperature` und die Standardbrowser-/Info-Befehle. Noch vorhandene Datenpunkte anderer Treiber können bei einer Umbenennung/Umstellung erhalten bleiben, daher für die Testinstallation separate Gerätenamen wählen.
+
+### API-Vertrag Version 1
+
+Authentifizierung: `Authorization: Bearer <Token>`. `GET /api/status` liefert JSON mit `apiVersion:1`, Modell, Versionen, Akku, Netzteil, Temperatur, App-Helligkeit, Bildschirmstatus, Ausblendung, URL. `POST /api/command` erwartet JSON `{"command":"display.blank","value":true}`. Unterstützt nur freigegebene Kommandos, kein beliebiger Shell-/JS-Zugriff. Unbekannte Routen, falsche Zugangsdaten, zu große Bodies und Chunked-Encoding werden abgewiesen. 
+
+### ioBroker-Update installieren
+
+Nach Backup, erfolgreichen Tests und Push:
+
+```bash
+iobroker url https://github.com/helfi9999/ioBroker.tablet-manager tablet-manager
+```
+
+Die bestehende Instanz wird weiterverwendet; keine zweite Instanz anlegen. Versionsnummer und Konfiguration prüfen. Quelle für andere Installationen: eigene GitHub-URL verwenden.
+
+---
+
+## Dokumentation der Grundversion 0.1.0 (Fully Kiosk)
+
 
 **0.1.0 – Entwicklungs- und Testversion (Alpha).** Eigenständiges Projekt, kein Fork und kein Update des alten Fully Tablet Control. Es kann neben dem alten Adapter installiert werden. Es ersetzt dessen Datenpunkte nicht automatisch.
 

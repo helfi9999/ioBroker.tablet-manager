@@ -2,3 +2,9 @@ node_modules/
 *.tgz
 coverage/
 .env
+android-client/.gradle/
+android-client/local.properties
+android-client/**/build/
+android-client/test-output/
+*.jks
+*.keystore
