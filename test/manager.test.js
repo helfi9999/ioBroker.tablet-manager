@@ -63,3 +63,17 @@ test('rejected command restores last confirmed value',async t=>{
     assert.deepEqual(a.states.get('Tablet-1.display.power'),{val:true,ack:true});
     assert.match(a.states.get('Tablet-1.info.commandResult').val,/Invalid command/);
 });
+
+test('operation errors contain context and controlled details, never arbitrary exception text',async()=>{
+ const a=new MockAdapter(), warnings=[];
+ a.log.warn=msg=>warnings.push(msg);
+ const m=new TabletManager(a);
+ const d={id:'Tablet-1',tail:Promise.resolve()};
+ await assert.rejects(m.enqueue(d,()=>{throw new DriverError('Client API HTTP 503');},'remote settings read'));
+ await assert.rejects(m.enqueue(d,()=>{throw new TypeError('sensitive URL and token');},'status poll'));
+ assert.deepEqual(warnings,[
+    'Tablet-1: remote settings read failed: Client API HTTP 503',
+    'Tablet-1: status poll failed: TypeError'
+ ]);
+ assert.equal(await m.enqueue(d,()=>17),17);
+});

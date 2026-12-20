@@ -108,6 +108,10 @@ CI tests Node.js 22, 24 and 26 on Linux and Windows. Pushing a matching `v`-pref
 
 ## Changelog
 
+### 0.3.9 (2026-12-20)
+- Retry a transient Android Client status read once after 350 ms, with a second request timeout capped at 3 seconds. Authentication and malformed response errors are not retried. Commands and remote settings writes are never replayed.
+- Explicitly close Client HTTP connections and report safe network error codes and operation context, without logging credentials or response contents. Devices still go offline after unsuccessful status reads; no stale data is marked newly confirmed.
+
 ### 0.3.8 (2026-12-20)
 - Update the minimum supported Node.js, Admin and js-controller versions and development test dependency.
 - Use ioBroker-managed lifecycle timers and complete Admin responsive sizes.

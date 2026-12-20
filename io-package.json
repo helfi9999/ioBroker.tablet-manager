@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.8",
+    "version": "0.3.9",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager",
@@ -58,6 +58,19 @@
       }
     ],
     "news": {
+      "0.3.9": {
+        "en": "Retry transient Client status requests once and improve safe connection diagnostics; never retry commands",
+        "de": "Vorübergehend fehlgeschlagene Client-Statusabfragen einmal wiederholen und sichere Verbindungsdiagnose verbessern; keine Befehlswiederholung",
+        "ru": "Один повтор временно неудачных запросов состояния клиента и улучшенная диагностика соединения; без повторов команд",
+        "pt": "Uma nova tentativa para consultas temporariamente falhadas do estado do cliente e diagnóstico de ligação melhorado; sem repetir comandos",
+        "nl": "Tijdelijk mislukte clientstatusvragen eenmaal opnieuw proberen en veilige verbindingsdiagnose verbeteren; opdrachten niet herhalen",
+        "fr": "Une nouvelle tentative pour les demandes d’état du client en échec temporaire et diagnostic de connexion amélioré ; aucune répétition des commandes",
+        "it": "Un tentativo aggiuntivo per le richieste di stato del client temporaneamente fallite e diagnostica della connessione migliorata; nessuna ripetizione dei comandi",
+        "es": "Un reintento para consultas temporales fallidas del estado del cliente y mejor diagnóstico de conexión; sin repetir órdenes",
+        "pl": "Jedna ponowna próba przejściowo nieudanych zapytań o stan klienta i lepsza diagnostyka połączenia; bez powtarzania poleceń",
+        "uk": "Одна повторна спроба тимчасово невдалих запитів стану клієнта та покращена діагностика з’єднання; без повторів команд",
+        "zh-cn": "临时失败的客户端状态请求仅重试一次，改进安全连接诊断；不重试控制命令"
+      },
       "0.3.8": {
         "en": "Update repository requirements, Admin layout and lifecycle timers; prepare trusted publishing",
         "de": "Repository-Anforderungen, Admin-Layout und Lebenszyklus-Timer aktualisiert; Trusted Publishing vorbereitet",
