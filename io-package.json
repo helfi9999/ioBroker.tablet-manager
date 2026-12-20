@@ -70,96 +70,18 @@
         "pl": "Osobne repozytorium klienta Android, zaktualizowane metadane projektu i ikona",
         "uk": "Окремий репозиторій клієнта Android, оновлені метадані проєкту та піктограма",
         "zh-cn": "独立的 Android 客户端仓库，更新项目元数据和图标"
-      },
-      "0.3.6": {
-        "en": "Display current tablet settings directly in Admin after reading; refresh overview after transfer",
-        "de": "Aktuelle Tablet-Einstellungen nach dem Auslesen direkt im Admin anzeigen; Übersicht nach Übertragung aktualisieren",
-        "ru": "Отображение текущих настроек планшета в Admin после считывания; обновление обзора после передачи",
-        "pt": "Apresentação das definições atuais do tablet no Admin após a leitura; atualização da vista geral após a transferência",
-        "nl": "Huidige tabletinstellingen na het uitlezen in Admin tonen; overzicht na overdracht vernieuwen",
-        "fr": "Affichage des réglages actuels de la tablette dans Admin après lecture ; actualisation de la vue après transfert",
-        "it": "Visualizzazione delle impostazioni attuali del tablet in Admin dopo la lettura; aggiornamento del riepilogo dopo il trasferimento",
-        "es": "Mostrar los ajustes actuales de la tableta en Admin tras la lectura; actualizar el resumen tras la transferencia",
-        "pl": "Wyświetlanie aktualnych ustawień tabletu w Admin po odczycie; odświeżanie przeglądu po przesłaniu",
-        "uk": "Відображення поточних налаштувань планшета в Admin після зчитування; оновлення огляду після передавання",
-        "zh-cn": "读取后在 Admin 中显示当前平板设置；传输后刷新概览"
-      },
-      "0.3.5": {
-        "en": "Optional central settings for the own Android client",
-        "de": "Optionale zentrale Fernkonfiguration des eigenen Android-Clients",
-        "ru": "Необязательная централизованная настройка собственного клиента Android",
-        "pt": "Configuração central opcional do cliente Android próprio",
-        "nl": "Optionele centrale configuratie van de eigen Android-client",
-        "fr": "Configuration centralisée facultative du client Android dédié",
-        "it": "Configurazione centralizzata facoltativa del client Android dedicato",
-        "es": "Configuración central opcional del cliente Android propio",
-        "pl": "Opcjonalna centralna konfiguracja własnego klienta Android",
-        "uk": "Необов’язкове централізоване налаштування власного клієнта Android",
-        "zh-cn": "自有 Android 客户端的可选集中配置"
-      },
-      "0.3.4": {
-        "en": "Fix js-controller file subscription options for VIS refresh; improve diagnostics",
-        "de": "Optionsparameter der js-controller-Dateiüberwachung für VIS korrigiert; Fehlerdiagnose verbessert",
-        "ru": "Исправление параметров подписки js-controller на файлы для обновления VIS; улучшение диагностики",
-        "pt": "Correção das opções de subscrição de ficheiros do js-controller para atualização do VIS; diagnóstico melhorado",
-        "nl": "Opties voor bestandsabonnementen van js-controller voor VIS-vernieuwing gecorrigeerd; betere diagnose",
-        "fr": "Correction des options de surveillance de fichiers du js-controller pour actualiser VIS ; diagnostic amélioré",
-        "it": "Correzione delle opzioni di sottoscrizione ai file di js-controller per aggiornare VIS; diagnostica migliorata",
-        "es": "Corrección de las opciones de suscripción a archivos de js-controller para actualizar VIS; diagnóstico mejorado",
-        "pl": "Poprawione opcje subskrypcji plików js-controller do odświeżania VIS; ulepszona diagnostyka",
-        "uk": "Виправлено параметри підписки js-controller на файли для оновлення VIS; поліпшено діагностику",
-        "zh-cn": "修复用于刷新 VIS 的 js-controller 文件订阅选项；改进诊断"
-      },
-      "0.3.3": {
-        "en": "Android Client 0.2.9: optional automatic VIS recovery after WLAN or webserver outages",
-        "de": "Android-Client 0.2.9: optionale automatische VIS-Wiederherstellung nach WLAN- oder Webserverausfällen",
-        "ru": "Клиент Android 0.2.9: необязательное автоматическое восстановление VIS после сбоев Wi-Fi или веб-сервера",
-        "pt": "Cliente Android 0.2.9: recuperação automática opcional do VIS após falhas de Wi-Fi ou do servidor web",
-        "nl": "Android-client 0.2.9: optioneel automatisch VIS-herstel na uitval van wifi of webserver",
-        "fr": "Client Android 0.2.9 : rétablissement automatique facultatif de VIS après une panne Wi-Fi ou serveur web",
-        "it": "Client Android 0.2.9: ripristino automatico facoltativo di VIS dopo interruzioni Wi-Fi o del server web",
-        "es": "Cliente Android 0.2.9: recuperación automática opcional de VIS tras fallos de Wi-Fi o del servidor web",
-        "pl": "Klient Android 0.2.9: opcjonalne automatyczne przywracanie VIS po awarii Wi-Fi lub serwera WWW",
-        "uk": "Клієнт Android 0.2.9: необов’язкове автоматичне відновлення VIS після збоїв Wi-Fi або вебсервера",
-        "zh-cn": "Android 客户端 0.2.9：Wi-Fi 或 Web 服务器故障后可选自动恢复 VIS"
-      },
-      "0.3.2": {
-        "en": "Opt-in VIS-2 project save refresh and improved Client 0.2.8 viewport lock",
-        "de": "Optionale VIS-2-Aktualisierung nach Projektspeicherung und verbesserte Client-0.2.8-Positionssperre",
-        "ru": "Необязательное обновление VIS-2 при сохранении проекта и улучшенная фиксация области просмотра клиента 0.2.8",
-        "pt": "Atualização opcional do VIS-2 ao guardar o projeto e bloqueio melhorado da área de visualização no cliente 0.2.8",
-        "nl": "Optionele VIS-2-vernieuwing bij opslaan van projecten en verbeterde viewportvergrendeling in client 0.2.8",
-        "fr": "Actualisation facultative de VIS-2 lors de l’enregistrement du projet et verrouillage amélioré de la zone d’affichage du client 0.2.8",
-        "it": "Aggiornamento facoltativo di VIS-2 al salvataggio del progetto e blocco migliorato dell’area di visualizzazione del client 0.2.8",
-        "es": "Actualización opcional de VIS-2 al guardar el proyecto y bloqueo mejorado del área de visualización del cliente 0.2.8",
-        "pl": "Opcjonalne odświeżanie VIS-2 po zapisaniu projektu i ulepszona blokada obszaru widoku klienta 0.2.8",
-        "uk": "Необов’язкове оновлення VIS-2 після збереження проєкту та поліпшене блокування області перегляду клієнта 0.2.8",
-        "zh-cn": "保存项目时可选刷新 VIS-2，并改进客户端 0.2.8 的视口锁定"
-      },
-      "0.3.1": {
-        "en": "Android Client 0.2.7: optional main VIS viewport position lock while retaining widget touch input",
-        "de": "Android-Client 0.2.7: optionale VIS-Positionssperre der Hauptseite, normale Widget-Touchbedienung beibehalten",
-        "ru": "Клиент Android 0.2.7: необязательная фиксация положения основной области VIS с сохранением сенсорного управления виджетами",
-        "pt": "Cliente Android 0.2.7: bloqueio opcional da posição da área principal do VIS, mantendo o controlo tátil dos widgets",
-        "nl": "Android-client 0.2.7: optionele positievergrendeling van de hoofdviewport van VIS met behoud van aanraakbediening van widgets",
-        "fr": "Client Android 0.2.7 : verrouillage facultatif de la position de la zone principale de VIS tout en conservant les commandes tactiles des widgets",
-        "it": "Client Android 0.2.7: blocco facoltativo della posizione dell’area principale di VIS mantenendo i comandi touch dei widget",
-        "es": "Cliente Android 0.2.7: bloqueo opcional de la posición del área principal de VIS conservando el control táctil de los widgets",
-        "pl": "Klient Android 0.2.7: opcjonalna blokada położenia głównego obszaru VIS z zachowaniem dotykowej obsługi widżetów",
-        "uk": "Клієнт Android 0.2.7: необов’язкове блокування положення основної області VIS зі збереженням сенсорного керування віджетами",
-        "zh-cn": "Android 客户端 0.2.7：可选锁定 VIS 主视口位置，同时保留小组件触摸操作"
       }
     },
     "extIcon": "https://raw.githubusercontent.com/helfi9999/ioBroker.tablet-manager/main/admin/tablet-manager.png",
     "readme": "https://github.com/helfi9999/ioBroker.tablet-manager/blob/main/README.md",
     "keywords": [
-  "tablet",
-  "android",
-  "fully-kiosk",
-  "vis",
-  "vis-2",
-  "tablet-control"
-],
+      "tablet",
+      "android",
+      "fully-kiosk",
+      "vis",
+      "vis-2",
+      "tablet-control"
+    ],
     "tier": 2
   },
   "native": {
