@@ -1,5 +1,5 @@
 {
-  "name": "iobroker.tablet-manager",
+  "name": "ioBroker.tablet-manager",
   "version": "0.3.7",
   "description": "Extensible local tablet management for ioBroker",
   "author": {
@@ -32,7 +32,7 @@
     "docs"
   ],
   "keywords": [
-    "iobroker",
+    "ioBroker",
     "adapter",
     "tablet",
     "fully-kiosk",
