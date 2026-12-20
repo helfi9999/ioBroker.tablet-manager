@@ -48,6 +48,7 @@ test('camera brightness and motion both use fresh current values, not foreign st
     let time=0;
     const commands=[],states=new Map();
     const a={
+        setTimeout, clearTimeout,
         async setStateAsync(id,s){states.set(id,s.val);},
         async getForeignStateAsync(){throw new Error('camera must not query an external sensor');}
     };
@@ -85,6 +86,7 @@ test('manager camera state clearing, fast polling only while active and no forei
     const states=new Map();
     let raw=response({cameraActive:true,cameraStatus:'active',cameraBrightness:50,cameraMotion:false}),offline=false;
     const a={
+        setTimeout, clearTimeout,
         namespace:'tablet-manager.0',config:config(),log:{info(){},warn(){}},
         async setObjectNotExistsAsync(){},async extendObjectAsync(){},
         async setStateAsync(id,s){states.set(id,s.val);},

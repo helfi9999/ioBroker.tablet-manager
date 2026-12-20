@@ -9,6 +9,8 @@ const socket = 'mqtt.0.socket.POWER';
 const row = {device:'Samsung',mode:'auto',switchId:socket,min:30,max:85};
 const config = chargers => ({credential1:'secret',devices:[{name:'Samsung',host:'192.0.2.1'},{name:'Teclast',host:'192.0.2.2'}],chargers});
 class MockAdapter {
+    setTimeout(...args) { return setTimeout(...args); }
+    clearTimeout(timer) { clearTimeout(timer); }
     constructor() {
         this.namespace='tablet-manager.0';
         this.config=config([row]);

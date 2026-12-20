@@ -11,3 +11,5 @@ coverage/
 *.p12
 *.pfx
 *.base64
+
+.commitinfo

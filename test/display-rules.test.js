@@ -16,6 +16,8 @@ const config=(brightnessRules=[],motionRules=[])=>({
     brightnessRules,motionRules
 });
 class MockAdapter {
+    setTimeout(...args) { return setTimeout(...args); }
+    clearTimeout(timer) { clearTimeout(timer); }
     constructor() {
         this.namespace='tablet-manager.0';
         this.config=config([brightnessRow],[motionRow]);

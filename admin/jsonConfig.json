@@ -1,72 +1,52 @@
 {
-  "i18n": false,
+  "i18n": true,
   "type": "tabs",
   "items": {
     "devicesTab": {
       "type": "panel",
-      "label": {
-        "en": "Devices",
-        "de": "Geräte"
-      },
+      "label": "Devices",
       "items": {
         "_desc": {
           "type": "staticText",
-          "text": {
-            "en": "Assign a credential profile to each tablet. Fully: port 2323. Tablet Manager Client: HTTP, port 8765, API token from the app.",
-            "de": "Je Tablet Zugangsprofil zuweisen. Fully: Port 2323. Tablet Manager Client: HTTP, Port 8765, API-Token aus der App."
-          },
-          "sm": 12
+          "text": "Assign a credential profile to each tablet. Fully: port 2323. Tablet Manager Client: HTTP, port 8765, API token from the app.",
+          "sm": 12,
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "devices": {
           "type": "table",
-          "label": {
-            "en": "Tablets",
-            "de": "Tablets"
-          },
+          "label": "Tablets",
           "sm": 12,
           "items": [
             {
               "attr": "enabled",
               "type": "checkbox",
-              "title": {
-                "en": "Enabled",
-                "de": "Aktiv"
-              },
+              "title": "Enabled",
               "default": true,
               "width": 80
             },
             {
               "attr": "name",
               "type": "text",
-              "title": {
-                "en": "Device name",
-                "de": "Gerätename"
-              },
+              "title": "Device name",
               "default": "",
               "width": 160
             },
             {
               "attr": "driver",
               "type": "select",
-              "title": {
-                "en": "Driver",
-                "de": "Treiber"
-              },
+              "title": "Driver",
               "default": "fully",
               "options": [
                 {
                   "value": "fully",
-                  "label": {
-                    "en": "Fully Kiosk",
-                    "de": "Fully Kiosk"
-                  }
+                  "label": "Fully Kiosk"
                 },
                 {
                   "value": "client",
-                  "label": {
-                    "en": "Tablet Manager Client",
-                    "de": "Tablet Manager Client"
-                  }
+                  "label": "Tablet Manager Client"
                 }
               ],
               "width": 140
@@ -74,20 +54,14 @@
             {
               "attr": "host",
               "type": "text",
-              "title": {
-                "en": "IP / hostname",
-                "de": "IP / Hostname"
-              },
+              "title": "IP / hostname",
               "default": "",
               "width": 180
             },
             {
               "attr": "port",
               "type": "number",
-              "title": {
-                "en": "Port",
-                "de": "Port"
-              },
+              "title": "Port",
               "default": 2323,
               "min": 1,
               "max": 65535,
@@ -96,25 +70,16 @@
             {
               "attr": "protocol",
               "type": "select",
-              "title": {
-                "en": "Protocol",
-                "de": "Protokoll"
-              },
+              "title": "Protocol",
               "default": "http",
               "options": [
                 {
                   "value": "http",
-                  "label": {
-                    "en": "HTTP",
-                    "de": "HTTP"
-                  }
+                  "label": "HTTP"
                 },
                 {
                   "value": "https",
-                  "label": {
-                    "en": "HTTPS",
-                    "de": "HTTPS"
-                  }
+                  "label": "HTTPS"
                 }
               ],
               "width": 100
@@ -122,25 +87,16 @@
             {
               "attr": "api",
               "type": "select",
-              "title": {
-                "en": "API mode",
-                "de": "API-Modus"
-              },
+              "title": "API mode",
               "default": "legacy",
               "options": [
                 {
                   "value": "legacy",
-                  "label": {
-                    "en": "Classic",
-                    "de": "Klassisch"
-                  }
+                  "label": "Classic"
                 },
                 {
                   "value": "path",
-                  "label": {
-                    "en": "Modern",
-                    "de": "Modern"
-                  }
+                  "label": "Modern"
                 }
               ],
               "width": 120
@@ -148,25 +104,16 @@
             {
               "attr": "auth",
               "type": "select",
-              "title": {
-                "en": "Authentication",
-                "de": "Anmeldung"
-              },
+              "title": "Authentication",
               "default": "password",
               "options": [
                 {
                   "value": "password",
-                  "label": {
-                    "en": "Password",
-                    "de": "Passwort"
-                  }
+                  "label": "Password"
                 },
                 {
                   "value": "token",
-                  "label": {
-                    "en": "API token",
-                    "de": "API-Token"
-                  }
+                  "label": "API token"
                 }
               ],
               "width": 125
@@ -174,67 +121,40 @@
             {
               "attr": "profile",
               "type": "select",
-              "title": {
-                "en": "Credentials",
-                "de": "Zugangsdaten"
-              },
+              "title": "Credentials",
               "default": "1",
               "options": [
                 {
                   "value": "1",
-                  "label": {
-                    "en": "Profile 1",
-                    "de": "Profil 1"
-                  }
+                  "label": "Profile 1"
                 },
                 {
                   "value": "2",
-                  "label": {
-                    "en": "Profile 2",
-                    "de": "Profil 2"
-                  }
+                  "label": "Profile 2"
                 },
                 {
                   "value": "3",
-                  "label": {
-                    "en": "Profile 3",
-                    "de": "Profil 3"
-                  }
+                  "label": "Profile 3"
                 },
                 {
                   "value": "4",
-                  "label": {
-                    "en": "Profile 4",
-                    "de": "Profil 4"
-                  }
+                  "label": "Profile 4"
                 },
                 {
                   "value": "5",
-                  "label": {
-                    "en": "Profile 5",
-                    "de": "Profil 5"
-                  }
+                  "label": "Profile 5"
                 },
                 {
                   "value": "6",
-                  "label": {
-                    "en": "Profile 6",
-                    "de": "Profil 6"
-                  }
+                  "label": "Profile 6"
                 },
                 {
                   "value": "7",
-                  "label": {
-                    "en": "Profile 7",
-                    "de": "Profil 7"
-                  }
+                  "label": "Profile 7"
                 },
                 {
                   "value": "8",
-                  "label": {
-                    "en": "Profile 8",
-                    "de": "Profil 8"
-                  }
+                  "label": "Profile 8"
                 }
               ],
               "width": 135
@@ -248,143 +168,150 @@
             "xs",
             "sm"
           ],
-          "titleAttribute": "name"
+          "titleAttribute": "name",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_testHelp": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Save first. Start the instance to test the saved configuration.",
-            "de": "Zuerst speichern und die Instanz starten, um die gespeicherte Konfiguration zu prüfen."
-          }
+          "text": "Save first. Start the instance to test the saved configuration.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_test": {
           "type": "sendTo",
           "command": "testConnections",
-          "label": {
-            "en": "Test connections",
-            "de": "Verbindungen prüfen"
-          },
+          "label": "Test connections",
           "sm": 6,
           "data": {},
           "showProcess": true,
           "timeout": 120000,
           "variant": "contained",
-          "icon": "search"
+          "icon": "search",
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         }
       }
     },
     "credentialsTab": {
       "type": "panel",
-      "label": {
-        "en": "Credentials",
-        "de": "Zugangsdaten"
-      },
+      "label": "Credentials",
       "items": {
         "_help": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Enter the Fully Remote Admin password, Fully API token or Tablet Manager Client API token.",
-            "de": "Fully-Remote-Admin-Passwort, Fully-API-Token oder API-Token des Tablet Manager Clients eintragen."
-          }
+          "text": "Enter the Fully Remote Admin password, Fully API token or Tablet Manager Client API token.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "credential1": {
           "type": "password",
-          "label": {
-            "en": "Credential profile 1",
-            "de": "Zugangsprofil 1"
-          },
+          "label": "Credential profile 1",
           "sm": 6,
-          "visible": false
+          "visible": false,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "credential2": {
           "type": "password",
-          "label": {
-            "en": "Credential profile 2",
-            "de": "Zugangsprofil 2"
-          },
+          "label": "Credential profile 2",
           "sm": 6,
-          "visible": false
+          "visible": false,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "credential3": {
           "type": "password",
-          "label": {
-            "en": "Credential profile 3",
-            "de": "Zugangsprofil 3"
-          },
+          "label": "Credential profile 3",
           "sm": 6,
-          "visible": false
+          "visible": false,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "credential4": {
           "type": "password",
-          "label": {
-            "en": "Credential profile 4",
-            "de": "Zugangsprofil 4"
-          },
+          "label": "Credential profile 4",
           "sm": 6,
-          "visible": false
+          "visible": false,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "credential5": {
           "type": "password",
-          "label": {
-            "en": "Credential profile 5",
-            "de": "Zugangsprofil 5"
-          },
+          "label": "Credential profile 5",
           "sm": 6,
-          "visible": false
+          "visible": false,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "credential6": {
           "type": "password",
-          "label": {
-            "en": "Credential profile 6",
-            "de": "Zugangsprofil 6"
-          },
+          "label": "Credential profile 6",
           "sm": 6,
-          "visible": false
+          "visible": false,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "credential7": {
           "type": "password",
-          "label": {
-            "en": "Credential profile 7",
-            "de": "Zugangsprofil 7"
-          },
+          "label": "Credential profile 7",
           "sm": 6,
-          "visible": false
+          "visible": false,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "credential8": {
           "type": "password",
-          "label": {
-            "en": "Credential profile 8",
-            "de": "Zugangsprofil 8"
-          },
+          "label": "Credential profile 8",
           "sm": 6,
-          "visible": false
+          "visible": false,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         }
       }
     },
     "chargerTab": {
       "type": "panel",
-      "label": {
-        "en": "Charger",
-        "de": "Ladegerät"
-      },
+      "label": "Charger",
       "items": {
         "_help": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Add one row per tablet. Enter its exact name from Devices. Select the writable boolean switch of its dedicated smart socket. Off leaves the socket unchanged.",
-            "de": "Pro Tablet eine Zeile anlegen. Gerätenamen exakt wie unter Geräte eintragen. Den schreibbaren Ein/Aus-Datenpunkt (Boolean) der eigenen Steckdose auswählen. Aus lässt die Steckdose unverändert."
-          }
+          "text": "Add one row per tablet. Enter its exact name from Devices. Select the writable boolean switch of its dedicated smart socket. Off leaves the socket unchanged.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "chargers": {
           "type": "table",
           "sm": 12,
-          "label": {
-            "en": "Charging control per tablet",
-            "de": "Ladesteuerung pro Tablet"
-          },
+          "label": "Charging control per tablet",
           "showFirstAddOnTop": true,
           "uniqueColumns": [
             "device"
@@ -398,53 +325,35 @@
             {
               "attr": "device",
               "type": "text",
-              "title": {
-                "en": "Device name",
-                "de": "Gerätename"
-              },
+              "title": "Device name",
               "default": "",
               "width": 170
             },
             {
               "attr": "mode",
               "type": "select",
-              "title": {
-                "en": "Mode",
-                "de": "Betriebsart"
-              },
+              "title": "Mode",
               "default": "off",
               "width": 150,
               "options": [
                 {
                   "value": "off",
-                  "label": {
-                    "en": "Off",
-                    "de": "Aus"
-                  }
+                  "label": "Off"
                 },
                 {
                   "value": "auto",
-                  "label": {
-                    "en": "Automatic",
-                    "de": "Automatisch"
-                  }
+                  "label": "Automatic"
                 },
                 {
                   "value": "manual",
-                  "label": {
-                    "en": "Manual",
-                    "de": "Manuell"
-                  }
+                  "label": "Manual"
                 }
               ]
             },
             {
               "attr": "switchId",
               "type": "objectId",
-              "title": {
-                "en": "Socket switch",
-                "de": "Steckdosen-Datenpunkt"
-              },
+              "title": "Socket switch",
               "default": "",
               "width": 370,
               "customFilter": {
@@ -457,10 +366,7 @@
             {
               "attr": "min",
               "type": "number",
-              "title": {
-                "en": "Charge at ≤ (%)",
-                "de": "Ein bei ≤ (%)"
-              },
+              "title": "Charge at ≤ (%)",
               "default": 25,
               "min": 0,
               "max": 99,
@@ -469,127 +375,101 @@
             {
               "attr": "max",
               "type": "number",
-              "title": {
-                "en": "Stop at ≥ (%)",
-                "de": "Aus bei ≥ (%)"
-              },
+              "title": "Stop at ≥ (%)",
               "default": 80,
               "min": 1,
               "max": 100,
               "width": 125
             }
-          ]
+          ],
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_auto": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Automatic: switch on at or below the lower limit, switch off at or above the upper limit. Between limits, keep the current socket state. No automatic changes without fresh valid battery data.",
-            "de": "Automatisch: bei der unteren Grenze oder darunter einschalten, bei der oberen Grenze oder darüber ausschalten. Dazwischen bleibt die Steckdose unverändert. Ohne aktuelle gültige Akkuwerte wird nicht automatisch geschaltet."
-          }
+          "text": "Automatic: switch on at or below the lower limit, switch off at or above the upper limit. Between limits, keep the current socket state. No automatic changes without fresh valid battery data.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_manual": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Manual: use the charger.power state under Objects or in VIS. Thresholds are ignored. Use a separate socket for each tablet; disable competing charging rules.",
-            "de": "Manuell: unter Objekte oder in VIS den Datenpunkt charger.power schalten. Grenzen werden ignoriert. Jedes Tablet benötigt eine eigene Steckdose; konkurrierende Laderegeln deaktivieren."
-          }
+          "text": "Manual: use the charger.power state under Objects or in VIS. Thresholds are ignored. Use a separate socket for each tablet; disable competing charging rules.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         }
       }
     },
     "brightnessTab": {
       "type": "panel",
-      "label": {
-        "en": "Brightness",
-        "de": "Helligkeit"
-      },
+      "label": "Brightness",
       "items": {
         "_help": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Choose external lux sensor or Tablet Manager Client front camera. Camera brightness is a relative 0–100 value, not lux. Camera mode does not need an external object ID.",
-            "de": "Externen Lux-Sensor oder Frontkamera unseres Tablet Manager Clients auswählen. Die Kamera liefert 0–100 % relative Helligkeit, keine Lux-Messung. Bei Kamera ist kein externer Datenpunkt nötig."
-          }
+          "text": "Choose external lux sensor or Tablet Manager Client front camera. Camera brightness is a relative 0–100 value, not lux. Camera mode does not need an external object ID.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "brightnessRules": {
           "type": "table",
           "sm": 12,
-          "label": {
-            "en": "Brightness per tablet",
-            "de": "Helligkeit pro Tablet"
-          },
+          "label": "Brightness per tablet",
           "items": [
             {
               "attr": "device",
               "type": "text",
-              "title": {
-                "en": "Device name",
-                "de": "Gerätename"
-              },
+              "title": "Device name",
               "default": "",
               "width": 160
             },
             {
               "attr": "mode",
               "type": "select",
-              "title": {
-                "en": "Mode",
-                "de": "Betriebsart"
-              },
+              "title": "Mode",
               "default": "manual",
               "width": 145,
               "options": [
                 {
                   "value": "manual",
-                  "label": {
-                    "en": "Manual",
-                    "de": "Manuell"
-                  }
+                  "label": "Manual"
                 },
                 {
                   "value": "auto",
-                  "label": {
-                    "en": "Automatic",
-                    "de": "Automatisch"
-                  }
+                  "label": "Automatic"
                 }
               ]
             },
             {
               "attr": "source",
               "type": "select",
-              "title": {
-                "en": "Sensor source",
-                "de": "Sensorquelle"
-              },
+              "title": "Sensor source",
               "default": "external",
               "width": 170,
               "options": [
                 {
                   "value": "external",
-                  "label": {
-                    "en": "External sensor",
-                    "de": "Externer Sensor"
-                  }
+                  "label": "External sensor"
                 },
                 {
                   "value": "camera",
-                  "label": {
-                    "en": "Tablet front camera",
-                    "de": "Tablet-Frontkamera"
-                  }
+                  "label": "Tablet front camera"
                 }
               ]
             },
             {
               "attr": "sensorId",
               "type": "objectId",
-              "title": {
-                "en": "External light sensor (optional)",
-                "de": "Externer Lux-Sensor (optional)"
-              },
+              "title": "External light sensor (optional)",
               "default": "",
               "width": 300,
               "customFilter": {
@@ -601,10 +481,7 @@
             {
               "attr": "lowLux",
               "type": "number",
-              "title": {
-                "en": "Dark ≤ (lx / %)",
-                "de": "Dunkel ≤ (lx / %)"
-              },
+              "title": "Dark ≤ (lx / %)",
               "default": 30,
               "width": 120,
               "min": 0,
@@ -613,10 +490,7 @@
             {
               "attr": "highLux",
               "type": "number",
-              "title": {
-                "en": "Bright ≥ (lx / %)",
-                "de": "Hell ≥ (lx / %)"
-              },
+              "title": "Bright ≥ (lx / %)",
               "default": 100,
               "width": 120,
               "min": 1,
@@ -625,10 +499,7 @@
             {
               "attr": "darkBrightness",
               "type": "number",
-              "title": {
-                "en": "Dark brightness (%)",
-                "de": "Dunkel (%)"
-              },
+              "title": "Dark brightness (%)",
               "default": 20,
               "width": 120,
               "min": 1,
@@ -637,10 +508,7 @@
             {
               "attr": "lightBrightness",
               "type": "number",
-              "title": {
-                "en": "Bright brightness (%)",
-                "de": "Hell (%)"
-              },
+              "title": "Bright brightness (%)",
               "default": 80,
               "width": 120,
               "min": 1,
@@ -655,118 +523,95 @@
             "xs",
             "sm"
           ],
-          "titleAttribute": "device"
+          "titleAttribute": "device",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_logic": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Use lower/upper thresholds in lux for external sensors or 0–100 for the camera (e.g. 25/60). Between limits keep the last target. In manual mode use display.brightness.",
-            "de": "Grenzwerte in Lux für externe Sensoren oder 0–100 für die Kamera (z. B. 25/60). Zwischen den Grenzen bleibt der letzte Sollwert erhalten. Manuell: display.brightness direkt steuern."
-          }
+          "text": "Use lower/upper thresholds in lux for external sensors or 0–100 for the camera (e.g. 25/60). Between limits keep the last target. In manual mode use display.brightness.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_safety": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Enable the camera locally in the app first. Measurements are relative and can change with auto exposure. Invalid or missing readings pause automatic commands.",
-            "de": "Kamera zuerst lokal in der App einschalten. Die Messwerte sind relativ und können sich durch die automatische Belichtung verändern. Ohne gültige aktuelle Messung werden keine automatischen Befehle gesendet."
-          }
+          "text": "Enable the camera locally in the app first. Measurements are relative and can change with auto exposure. Invalid or missing readings pause automatic commands.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         }
       }
     },
     "motionTab": {
       "type": "panel",
-      "label": {
-        "en": "Motion / screensaver",
-        "de": "Bewegung / Bildschirmschoner"
-      },
+      "label": "Motion / screensaver",
       "items": {
         "_help": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Select external boolean motion sensor or Tablet Manager Client front camera. Camera mode does not need an external object ID. Manual is default.",
-            "de": "Externen Boolean-Bewegungsmelder oder Frontkamera unseres Tablet Manager Clients auswählen. Bei Kamera ist kein externer Datenpunkt nötig. Manuell ist Standard."
-          }
+          "text": "Select external boolean motion sensor or Tablet Manager Client front camera. Camera mode does not need an external object ID. Manual is default.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "motionRules": {
           "type": "table",
           "sm": 12,
-          "label": {
-            "en": "Motion control per tablet",
-            "de": "Bewegungssteuerung pro Tablet"
-          },
+          "label": "Motion control per tablet",
           "items": [
             {
               "attr": "device",
               "type": "text",
-              "title": {
-                "en": "Device name",
-                "de": "Gerätename"
-              },
+              "title": "Device name",
               "default": "",
               "width": 160
             },
             {
               "attr": "mode",
               "type": "select",
-              "title": {
-                "en": "Mode",
-                "de": "Betriebsart"
-              },
+              "title": "Mode",
               "default": "manual",
               "width": 145,
               "options": [
                 {
                   "value": "manual",
-                  "label": {
-                    "en": "Manual",
-                    "de": "Manuell"
-                  }
+                  "label": "Manual"
                 },
                 {
                   "value": "auto",
-                  "label": {
-                    "en": "Automatic",
-                    "de": "Automatisch"
-                  }
+                  "label": "Automatic"
                 }
               ]
             },
             {
               "attr": "source",
               "type": "select",
-              "title": {
-                "en": "Sensor source",
-                "de": "Sensorquelle"
-              },
+              "title": "Sensor source",
               "default": "external",
               "width": 170,
               "options": [
                 {
                   "value": "external",
-                  "label": {
-                    "en": "External sensor",
-                    "de": "Externer Sensor"
-                  }
+                  "label": "External sensor"
                 },
                 {
                   "value": "camera",
-                  "label": {
-                    "en": "Tablet front camera",
-                    "de": "Tablet-Frontkamera"
-                  }
+                  "label": "Tablet front camera"
                 }
               ]
             },
             {
               "attr": "sensorId",
               "type": "objectId",
-              "title": {
-                "en": "External motion sensor (optional)",
-                "de": "Externer Bewegungsmelder (optional)"
-              },
+              "title": "External motion sensor (optional)",
               "default": "",
               "width": 300,
               "customFilter": {
@@ -778,10 +623,7 @@
             {
               "attr": "delaySeconds",
               "type": "number",
-              "title": {
-                "en": "Delay without motion (s)",
-                "de": "Wartezeit ohne Bewegung (s)"
-              },
+              "title": "Delay without motion (s)",
               "default": 60,
               "width": 220,
               "min": 10,
@@ -790,10 +632,7 @@
             {
               "attr": "invert",
               "type": "checkbox",
-              "title": {
-                "en": "Invert external sensor",
-                "de": "Externen Sensor invertieren"
-              },
+              "title": "Invert external sensor",
               "default": false,
               "width": 140
             }
@@ -806,92 +645,86 @@
             "xs",
             "sm"
           ],
-          "titleAttribute": "device"
+          "titleAttribute": "device",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_logic": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Automatic: motion shows the display; after the delay without motion, use the Fully screensaver or the Tablet Manager Client black overlay. The app overlay does not physically turn the screen off. The delay is checked at polling intervals. Tap-to-dismiss grants a new idle period once detected.",
-            "de": "Automatisch: Bewegung blendet die Anzeige ein. Nach der Wartezeit ohne Bewegung startet der Fully-Bildschirmschoner oder die schwarze Überlagerung unseres Clients. Diese schaltet das Display nicht physisch aus. Die Wartezeit wird im Abfrageintervall geprüft. Antippen zum Einblenden gewährt nach erkannter Rückmeldung eine neue Wartezeit."
-          }
+          "text": "Automatic: motion shows the display; after the delay without motion, use the Fully screensaver or the Tablet Manager Client black overlay. The app overlay does not physically turn the screen off. The delay is checked at polling intervals. Tap-to-dismiss grants a new idle period once detected.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_manual": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Manual: use display.blank for the Client or display.screensaver for Fully. No automatic changes. Disable competing screensaver rules.",
-            "de": "Manuell: display.blank beim Client oder display.screensaver bei Fully nutzen. Keine automatischen Änderungen. Konkurrierende Bildschirmschoner-Regeln deaktivieren."
-          }
+          "text": "Manual: use display.blank for the Client or display.screensaver for Fully. No automatic changes. Disable competing screensaver rules.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_sensor": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Camera mode requires the foreground app and local camera permission. No images are stored or transferred; only scene brightness and motion are reported. Camera motion can miss movement in darkness. It cannot wake a physically sleeping Android tablet.",
-            "de": "Kamera benötigt die geöffnete App und lokale Kamerafreigabe. Keine Bildspeicherung oder Bildübertragung, nur relative Helligkeit und Bewegung. Bei Dunkelheit kann die Kamera Bewegung übersehen. Ein Tablet im echten Android-Ruhezustand wird nicht aufgeweckt."
-          }
+          "text": "Camera mode requires the foreground app and local camera permission. No images are stored or transferred; only scene brightness and motion are reported. Camera motion can miss movement in darkness. It cannot wake a physically sleeping Android tablet.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_localWake": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Client 0.2.1: optionally enable direct camera wake in the app settings. The black app overlay then disappears on fresh motion without waiting for the ioBroker poll.",
-            "de": "Client 0.2.1: In der App optional „Bei Bewegung direkt einblenden“ einschalten. Die schwarze App-Überlagerung verschwindet dann bei neuer Bewegung direkt, ohne auf die ioBroker-Abfrage zu warten."
-          }
+          "text": "Client 0.2.1: optionally enable direct camera wake in the app settings. The black app overlay then disappears on fresh motion without waiting for the ioBroker poll.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         }
       }
     },
     "visRefreshTab": {
       "type": "panel",
-      "label": {
-        "en": "VIS refresh",
-        "de": "VIS-Aktualisierung"
-      },
+      "label": "VIS refresh",
       "items": {
         "_help": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Add one row per tablet. When the selected VIS-2 project is saved, reload that tablet after the delay. Normal state updates are not affected.",
-            "de": "Pro Tablet eine Zeile anlegen. Beim Speichern des ausgewählten VIS-2-Projekts wird dieses Tablet nach der Wartezeit neu geladen. Normale Datenpunktänderungen lösen kein Neuladen aus."
-          }
+          "text": "Add one row per tablet. When the selected VIS-2 project is saved, reload that tablet after the delay. Normal state updates are not affected.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "visRefreshRules": {
           "type": "table",
           "sm": 12,
-          "label": {
-            "en": "Automatic VIS refresh per tablet",
-            "de": "Automatische VIS-Aktualisierung pro Tablet"
-          },
+          "label": "Automatic VIS refresh per tablet",
           "items": [
             {
               "attr": "device",
               "type": "text",
-              "title": {
-                "en": "Device name",
-                "de": "Gerätename"
-              },
+              "title": "Device name",
               "default": "",
               "width": 180
             },
             {
               "attr": "enabled",
               "type": "checkbox",
-              "title": {
-                "en": "Automatic",
-                "de": "Automatik"
-              },
+              "title": "Automatic",
               "default": false,
               "width": 100
             },
             {
               "attr": "instance",
               "type": "number",
-              "title": {
-                "en": "VIS-2 instance",
-                "de": "VIS-2 Instanz"
-              },
+              "title": "VIS-2 instance",
               "default": 0,
               "width": 120,
               "min": 0,
@@ -900,20 +733,14 @@
             {
               "attr": "project",
               "type": "text",
-              "title": {
-                "en": "VIS project",
-                "de": "VIS-Projekt"
-              },
+              "title": "VIS project",
               "default": "main",
               "width": 180
             },
             {
               "attr": "delaySeconds",
               "type": "number",
-              "title": {
-                "en": "Delay (seconds)",
-                "de": "Wartezeit (Sekunden)"
-              },
+              "title": "Delay (seconds)",
               "default": 5,
               "width": 160,
               "min": 1,
@@ -928,199 +755,150 @@
             "xs",
             "sm"
           ],
-          "titleAttribute": "device"
+          "titleAttribute": "device",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_details": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Use the exact device and project names. Instance 0 means vis-2.0. Multiple saves reset the delay. Only the matching currently displayed VIS-2 project is reloaded; offline tablets retry when reachable while this adapter is running.",
-            "de": "Exakte Geräte- und Projektnamen eintragen. Instanz 0 bedeutet vis-2.0. Mehrere Speichervorgänge starten die Wartezeit neu. Nur das passende aktuell angezeigte VIS-2-Projekt wird neu geladen; bei nicht erreichbaren Tablets erfolgt der Versuch bei Wiederverbindung, solange der Adapter läuft."
-          }
+          "text": "Use the exact device and project names. Instance 0 means vis-2.0. Multiple saves reset the delay. Only the matching currently displayed VIS-2 project is reloaded; offline tablets retry when reachable while this adapter is running.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         }
       }
     },
     "tabletSettingsTab": {
       "type": "panel",
-      "label": {
-        "en": "Tablet settings",
-        "de": "Tablet-Einstellungen"
-      },
+      "label": "Tablet settings",
       "items": {
         "_description": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Tablet Manager Client 0.3.0 or newer. Read to display the actual values below. To change settings, enable remote configuration locally in the app first.",
-            "de": "Tablet Manager Client ab 0.3.0. Beim Auslesen erscheinen die aktuellen Werte direkt hier. Zum Ändern muss die Fernkonfiguration in der App erlaubt sein."
-          }
+          "text": "Tablet Manager Client 0.3.0 or newer. Read to display the actual values below. To change settings, enable remote configuration locally in the app first.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_read": {
           "type": "sendTo",
           "command": "readTabletSettings",
-          "label": {
-            "en": "Read tablet settings",
-            "de": "Tablet-Einstellungen auslesen"
-          },
+          "label": "Read tablet settings",
           "sm": 6,
           "data": {},
           "showProcess": true,
           "timeout": 120000,
           "variant": "contained",
-          "icon": "search"
+          "icon": "search",
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "_currentSettings": {
           "type": "state",
           "oid": "info.tabletSettingsView",
           "control": "html",
           "readOnly": true,
-          "label": {
-            "en": "Current settings",
-            "de": "Aktuelle Einstellungen"
-          },
+          "label": "Current settings",
           "sm": 12,
           "newLine": true,
           "narrow": true,
-          "addColon": false
+          "addColon": false,
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "tabletSettings": {
           "type": "table",
-          "label": {
-            "en": "Selected changes",
-            "de": "Ausgewählte Änderungen"
-          },
+          "label": "Selected changes",
           "sm": 12,
           "items": [
             {
               "attr": "enabled",
               "type": "checkbox",
-              "title": {
-                "en": "Apply",
-                "de": "Übertragen"
-              },
+              "title": "Apply",
               "default": false,
               "width": 95
             },
             {
               "attr": "device",
               "type": "text",
-              "title": {
-                "en": "Exact device name",
-                "de": "Gerätename"
-              },
+              "title": "Exact device name",
               "default": "",
               "width": 180
             },
             {
               "attr": "setting",
               "type": "select",
-              "title": {
-                "en": "Setting",
-                "de": "Einstellung"
-              },
+              "title": "Setting",
               "default": "webInitialScale",
               "width": 320,
               "options": [
                 {
                   "value": "startUrl",
-                  "label": {
-                    "en": "VIS start address",
-                    "de": "VIS-Startadresse"
-                  }
+                  "label": "VIS start address"
                 },
                 {
                   "value": "webInitialScale",
-                  "label": {
-                    "en": "Initial scale (%)",
-                    "de": "Startskalierung (%)"
-                  }
+                  "label": "Initial scale (%)"
                 },
                 {
                   "value": "webTextZoom",
-                  "label": {
-                    "en": "Text size (%)",
-                    "de": "Schriftgröße (%)"
-                  }
+                  "label": "Text size (%)"
                 },
                 {
                   "value": "webZoomEnabled",
-                  "label": {
-                    "en": "Pinch zoom",
-                    "de": "Fingerzoom"
-                  }
+                  "label": "Pinch zoom"
                 },
                 {
                   "value": "webOverview",
-                  "label": {
-                    "en": "Overview mode",
-                    "de": "Übersichtsmodus"
-                  }
+                  "label": "Overview mode"
                 },
                 {
                   "value": "webWideViewport",
-                  "label": {
-                    "en": "Wide viewport",
-                    "de": "Breiter Ansichtsbereich"
-                  }
+                  "label": "Wide viewport"
                 },
                 {
                   "value": "webDesktopMode",
-                  "label": {
-                    "en": "Desktop mode",
-                    "de": "Desktop-Ansicht"
-                  }
+                  "label": "Desktop mode"
                 },
                 {
                   "value": "webResetZoom",
-                  "label": {
-                    "en": "Reset zoom on page load",
-                    "de": "Zoom nach Seitenwechsel zurücksetzen"
-                  }
+                  "label": "Reset zoom on page load"
                 },
                 {
                   "value": "webPositionLock",
-                  "label": {
-                    "en": "Lock VIS position",
-                    "de": "VIS-Position fixieren"
-                  }
+                  "label": "Lock VIS position"
                 },
                 {
                   "value": "cameraSensitivity",
-                  "label": {
-                    "en": "Camera sensitivity",
-                    "de": "Kameraempfindlichkeit"
-                  }
+                  "label": "Camera sensitivity"
                 },
                 {
                   "value": "autoStartEnabled",
-                  "label": {
-                    "en": "Start after reboot",
-                    "de": "Autostart nach Neustart"
-                  }
+                  "label": "Start after reboot"
                 },
                 {
                   "value": "fullscreenOnStart",
-                  "label": {
-                    "en": "Fullscreen on start",
-                    "de": "Vollbild beim Start"
-                  }
+                  "label": "Fullscreen on start"
                 },
                 {
                   "value": "visRecoveryEnabled",
-                  "label": {
-                    "en": "Recover VIS after outage",
-                    "de": "VIS nach Ausfall wiederherstellen"
-                  }
+                  "label": "Recover VIS after outage"
                 }
               ]
             },
             {
               "attr": "value",
               "type": "text",
-              "title": {
-                "en": "New value",
-                "de": "Neuer Wert"
-              },
+              "title": "New value",
               "default": "",
               "width": 320
             }
@@ -1130,100 +908,110 @@
             "xs",
             "sm"
           ],
-          "titleAttribute": "device"
+          "titleAttribute": "device",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_values": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "One row per setting and tablet. Switches: on/off (or true/false). Scale: 0 = automatic, otherwise 10–300; text: 50–200; camera sensitivity: 1–100. Start address: full HTTP/HTTPS URL.",
-            "de": "Je Einstellung und Tablet eine Zeile. Schalter: Ein/Aus (oder true/false). Skalierung: 0 = automatisch, sonst 10–300; Schriftgröße: 50–200; Kameraempfindlichkeit: 1–100. Startadresse: vollständige HTTP-/HTTPS-Adresse."
-          }
+          "text": "One row per setting and tablet. Switches: on/off (or true/false). Scale: 0 = automatic, otherwise 10–300; text: 50–200; camera sensitivity: 1–100. Start address: full HTTP/HTTPS URL.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_applyHelp": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Save first. Only checked rows are applied when you press the button below, never on adapter start. Uncheck or remove rows after applying them. Offline clients are not retried. Close settings dialogs on tablets first.",
-            "de": "Zuerst speichern. Nur angehakte Zeilen werden über die folgende Schaltfläche übertragen, nie automatisch beim Adapterstart. Nach der Übertragung Haken entfernen oder Zeilen löschen und erneut speichern. Nicht erreichbare Tablets werden nicht später automatisch geändert. Einstellungsdialoge am Tablet vorher schließen."
-          }
+          "text": "Save first. Only checked rows are applied when you press the button below, never on adapter start. Uncheck or remove rows after applying them. Offline clients are not retried. Close settings dialogs on tablets first.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_apply": {
           "type": "sendTo",
           "command": "applyTabletSettings",
-          "label": {
-            "en": "Transfer saved selected settings",
-            "de": "Gespeicherte Einstellungen übertragen"
-          },
+          "label": "Transfer saved selected settings",
           "sm": 6,
           "data": {},
           "showProcess": true,
           "timeout": 120000,
           "variant": "contained",
-          "icon": "send"
+          "icon": "send",
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         }
       }
     },
     "settingsTab": {
       "type": "panel",
-      "label": {
-        "en": "Settings",
-        "de": "Einstellungen"
-      },
+      "label": "Settings",
       "items": {
         "pollSeconds": {
           "type": "number",
-          "label": {
-            "en": "Polling interval (seconds)",
-            "de": "Abfrageintervall (Sekunden)"
-          },
+          "label": "Polling interval (seconds)",
           "min": 10,
           "max": 3600,
-          "sm": 6
+          "sm": 6,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "timeoutSeconds": {
           "type": "number",
-          "label": {
-            "en": "Request timeout (seconds)",
-            "de": "Verbindungs-Timeout (Sekunden)"
-          },
+          "label": "Request timeout (seconds)",
           "min": 1,
           "max": 30,
-          "sm": 6
+          "sm": 6,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "_security": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Use a trusted local network. HTTP transmits credentials without transport encryption; HTTPS requires a trusted certificate.",
-            "de": "Nur im vertrauenswürdigen Heimnetz betreiben. HTTP überträgt Zugangsdaten unverschlüsselt; HTTPS benötigt ein vertrauenswürdiges Zertifikat."
-          }
+          "text": "Use a trusted local network. HTTP transmits credentials without transport encryption; HTTPS requires a trusted certificate.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "cameraPollSeconds": {
           "type": "number",
-          "label": {
-            "en": "Active camera motion polling (seconds)",
-            "de": "Abfrageintervall bei aktiver Kamerabewegung (Sekunden)"
-          },
+          "label": "Active camera motion polling (seconds)",
           "min": 2,
           "max": 10,
-          "sm": 6
+          "sm": 6,
+          "xs": 12,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         },
         "_cameraPoll": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Only tablets with active camera motion automation use the faster interval; ordinary polling is used otherwise.",
-            "de": "Nur Tablets mit aktiver Kamera-Bewegungsautomatik werden schneller abgefragt. Ansonsten gilt das normale Abfrageintervall."
-          }
+          "text": "Only tablets with active camera motion automation use the faster interval; ordinary polling is used otherwise.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "_startup": {
           "type": "staticText",
           "sm": 12,
-          "text": {
-            "en": "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.",
-            "de": "Client 0.2.2: Autostart nach Neustart und Vollbild beim App-Start lokal am Tablet einstellen. Android 10+ nutzt eine Start-Benachrichtigung zum Antippen; Android 7–9 versuchen den direkten Start. Status unter info verfügbar."
-          }
+          "text": "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.",
+          "xs": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         }
       }
     }

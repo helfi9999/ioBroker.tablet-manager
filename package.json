@@ -1,6 +1,6 @@
 {
   "name": "iobroker.tablet-manager",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Extensible local tablet management for ioBroker",
   "author": {
     "name": "helfi9999",
@@ -11,16 +11,21 @@
   "main": "main.js",
   "type": "commonjs",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
     "@iobroker/adapter-core": "^3.4.3"
   },
   "devDependencies": {
-    "@iobroker/testing": "^5.2.2"
+    "@iobroker/testing": "^6.3.4",
+    "@types/node": "^22.0.0"
   },
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node scripts/run-unit-tests.js",
+    "lint": "node scripts/check-syntax.js",
+    "test:unit": "npm test",
+    "test:package": "mocha test/package.mocha.cjs",
+    "test:integration": "mocha test/integration.mocha.cjs"
   },
   "files": [
     "admin",
@@ -33,10 +38,12 @@
   ],
   "keywords": [
     "ioBroker",
-    "adapter",
     "tablet",
+    "android",
     "fully-kiosk",
-    "smart-home"
+    "vis",
+    "vis-2",
+    "tablet-control"
   ],
   "repository": {
     "type": "git",
@@ -45,5 +52,9 @@
   "homepage": "https://github.com/helfi9999/ioBroker.tablet-manager#readme",
   "bugs": {
     "url": "https://github.com/helfi9999/ioBroker.tablet-manager/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

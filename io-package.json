@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.7",
+    "version": "0.3.8",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager",
@@ -49,15 +49,28 @@
     "dataSource": "poll",
     "dependencies": [
       {
-        "js-controller": ">=6.0.0"
+        "js-controller": ">=6.0.11"
       }
     ],
     "globalDependencies": [
       {
-        "admin": ">=7.1.0"
+        "admin": ">=7.6.20"
       }
     ],
     "news": {
+      "0.3.8": {
+        "en": "Update repository requirements, Admin layout and lifecycle timers; prepare trusted publishing",
+        "de": "Repository-Anforderungen, Admin-Layout und Lebenszyklus-Timer aktualisiert; Trusted Publishing vorbereitet",
+        "ru": "Обновлены требования репозитория, интерфейс Admin и таймеры; подготовлена доверенная публикация",
+        "pt": "Atualizados os requisitos, o layout de Admin e os temporizadores; publicação confiável preparada",
+        "nl": "Repositoryvereisten, Admin-indeling en timers bijgewerkt; vertrouwde publicatie voorbereid",
+        "fr": "Mise à jour des exigences, de la disposition Admin et des minuteries ; publication de confiance préparée",
+        "it": "Aggiornati requisiti, layout Admin e timer; preparata la pubblicazione attendibile",
+        "es": "Actualizados los requisitos, el diseño de Admin y los temporizadores; preparada la publicación de confianza",
+        "pl": "Zaktualizowano wymagania, układ Admin i liczniki czasu; przygotowano zaufane publikowanie",
+        "uk": "Оновлено вимоги, розмітку Admin і таймери; підготовлено довірену публікацію",
+        "zh-cn": "更新仓库要求、管理界面布局及生命周期定时器；准备可信发布"
+      },
       "0.3.7": {
         "en": "Separate Android client repository, updated project metadata and icon",
         "de": "Eigenständiges Android-Client-Repository, aktualisierte Projektmetadaten und Logo",

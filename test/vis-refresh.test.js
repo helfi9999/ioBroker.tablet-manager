@@ -94,6 +94,7 @@ function setup() {
     const subs=[],unsubs=[],commands=[],offline=new Set(),reject=new Set(),logs=[];
     const urls=new Map([['Samsung',url],['Teclast',url],['Other','http://host/vis-2/?other#Home'],['Disabled',url]]);
     const a={
+        setTimeout, clearTimeout,
         namespace:'tablet-manager.0',config,
         log:{info:s=>logs.push(s),warn:s=>logs.push(s)},
         async setStateAsync(){},async setObjectNotExistsAsync(){},subscribeStates(){},

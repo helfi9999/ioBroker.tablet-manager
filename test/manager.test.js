@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const { TabletManager } = require('../lib/manager');
 const { DriverError } = require('../lib/drivers/fully');
 class MockAdapter {
+    setTimeout(...args) { return setTimeout(...args); }
+    clearTimeout(timer) { clearTimeout(timer); }
     constructor() {
         this.config={credential1:'secret',devices:[{name:'Tablet 1',host:'192.0.2.1'},{name:'Tablet 2',host:'192.0.2.2'}]};
         this.namespace='tablet-manager.0';

@@ -55,6 +55,7 @@ test('manager publishes Client-only commands and read-only physical display; Ful
  const {TabletManager}=require('../lib/manager');
  const objects=new Map(), states=new Map();
  const adapter={
+    setTimeout, clearTimeout,
   namespace:'tablet-manager.0',
   config:{credential1:token,devices:[{name:'Client',driver:'client',host:'192.0.2.5'},{name:'Fully',driver:'fully',host:'192.0.2.6'}]},
   log:{info(){},warn(){}},
