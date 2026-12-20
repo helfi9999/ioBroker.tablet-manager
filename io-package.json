@@ -153,15 +153,13 @@
     "extIcon": "https://raw.githubusercontent.com/helfi9999/ioBroker.tablet-manager/main/admin/tablet-manager.png",
     "readme": "https://github.com/helfi9999/ioBroker.tablet-manager/blob/main/README.md",
     "keywords": [
-      "ioBroker",
-      "tablet",
-      "android",
-      "fully-kiosk",
-      "vis",
-      "vis-2",
-      "smart-home",
-      "tablet-control"
-    ],
+  "tablet",
+  "android",
+  "fully-kiosk",
+  "vis",
+  "vis-2",
+  "tablet-control"
+],
     "tier": 2
   },
   "native": {
