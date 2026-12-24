@@ -49,7 +49,7 @@ The app supports local camera processing, a black overlay, optional VIS position
 
 ### Charging
 
-Configure a dedicated writable boolean socket for each tablet. Automatic mode switches on at or below the lower battery threshold and off at or above the upper threshold. Between the two limits, it retains the current state. Invalid or stale battery data must not trigger automatic switching. Manual mode uses the `charger.power` data point; Off leaves the socket unchanged. Avoid conflicting rules.
+Configure a dedicated writable boolean socket for each tablet. Automatic mode switches on at or below the lower battery threshold and off at or above the upper threshold. Between the two limits, it retains the current state. By default, invalid or stale battery data cannot trigger switching. Optional per-tablet offline charging (0 = disabled, 1–1440 minutes) switches on only after continuously failed tablet requests for the selected duration. Brief outages reset on recovery; the countdown starts at the first failed poll and restarts on adapter restart. It never uses stale battery values to switch off. Once the tablet returns, normal threshold control resumes with fresh battery values; if between thresholds, charging continues until the upper threshold is reached. If the tablet never returns, the socket may stay on indefinitely. This is not a hardware battery protection function. Use a dedicated compatible charger and test confirmation before enabling. Manual mode uses the `charger.power` data point; Off leaves the socket unchanged. Avoid conflicting rules.
 
 ### Brightness and motion
 
@@ -79,7 +79,8 @@ Example device prefix: `tablet-manager.0.hall` (the actual ID depends on the con
 | `browser.url`, `browser.reload` | Browser navigation and reload |
 | `browser.foreground` | Bring browser to foreground |
 | `commands.speak`, `commands.refresh` | Text-to-speech and refresh |
-| `charger.power` | Dedicated socket switch (if configured) |
+| `charger.power` | Confirmed dedicated socket switch (if configured) |
+| `charger.offlineChargeMinutes`, `charger.offlineChargeActive` | Configured delay and whether the offline rule is active (not confirmation of socket power) |
 
 `info.connection` at instance level is true if at least one configured tablet is online. Offline devices retain their last valid data; always check device reachability before using these values for automation.
 
@@ -107,6 +108,10 @@ npm test
 CI tests Node.js 22, 24 and 26 on Linux and Windows. Pushing a matching `v`-prefixed version tag triggers npm Trusted Publishing after tests pass and creates a GitHub release. The maintainer must configure the trusted publisher before pushing a release tag. The integration test starts a temporary controller without tablet hardware.
 
 ## Changelog
+
+### 0.3.10 (2026-12-24)
+
+- Add optional per-tablet offline charging in automatic mode, with a configurable delay, warning, and confirmed socket status. Existing installations remain unchanged until enabled.
 
 ### 0.3.9 (2026-12-20)
 - Retry a transient Android Client status read once after 350 ms, with a second request timeout capped at 3 seconds. Authentication and malformed response errors are not retried. Commands and remote settings writes are never replayed.

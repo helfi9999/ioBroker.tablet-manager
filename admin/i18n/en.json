@@ -48,7 +48,7 @@
   "Socket switch": "Socket switch",
   "Charge at ≤ (%)": "Charge at ≤ (%)",
   "Stop at ≥ (%)": "Stop at ≥ (%)",
-  "Automatic: switch on at or below the lower limit, switch off at or above the upper limit. Between limits, keep the current socket state. No automatic changes without fresh valid battery data.": "Automatic: switch on at or below the lower limit, switch off at or above the upper limit. Between limits, keep the current socket state. No automatic changes without fresh valid battery data.",
+  "Automatic: use fresh battery values and keep the socket state between limits. Optional offline charging switches on after the configured outage duration (0 = disabled). After recovery, normal thresholds apply again. Only use a dedicated tablet charger.": "Automatic: use fresh battery values and keep the socket state between limits. Optional offline charging switches on after the configured outage duration (0 = disabled). After recovery, normal thresholds apply again. Only use a dedicated tablet charger.",
   "Manual: use the charger.power state under Objects or in VIS. Thresholds are ignored. Use a separate socket for each tablet; disable competing charging rules.": "Manual: use the charger.power state under Objects or in VIS. Thresholds are ignored. Use a separate socket for each tablet; disable competing charging rules.",
   "Brightness": "Brightness",
   "Choose external lux sensor or Tablet Manager Client front camera. Camera brightness is a relative 0–100 value, not lux. Camera mode does not need an external object ID.": "Choose external lux sensor or Tablet Manager Client front camera. Camera brightness is a relative 0–100 value, not lux. Camera mode does not need an external object ID.",
@@ -111,5 +111,6 @@
   "Use a trusted local network. HTTP transmits credentials without transport encryption; HTTPS requires a trusted certificate.": "Use a trusted local network. HTTP transmits credentials without transport encryption; HTTPS requires a trusted certificate.",
   "Active camera motion polling (seconds)": "Active camera motion polling (seconds)",
   "Only tablets with active camera motion automation use the faster interval; ordinary polling is used otherwise.": "Only tablets with active camera motion automation use the faster interval; ordinary polling is used otherwise.",
-  "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info."
+  "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.",
+  "Offline charging (min, 0 = off)": "Offline charging (min, 0 = off)"
 }

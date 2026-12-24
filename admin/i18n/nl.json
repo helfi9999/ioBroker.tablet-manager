@@ -48,7 +48,7 @@
   "Socket switch": "Stopcontactschakelaar",
   "Charge at ≤ (%)": "Laden bij ≤ (%)",
   "Stop at ≥ (%)": "Stoppen bij ≥ (%)",
-  "Automatic: switch on at or below the lower limit, switch off at or above the upper limit. Between limits, keep the current socket state. No automatic changes without fresh valid battery data.": "Automatisch: inschakelen op of onder de ondergrens, uitschakelen op of boven de bovengrens. Tussen grenzen blijft de huidige stopcontactstatus behouden. Geen automatische wijzigingen zonder actuele geldige accugegevens.",
+  "Automatic: use fresh battery values and keep the socket state between limits. Optional offline charging switches on after the configured outage duration (0 = disabled). After recovery, normal thresholds apply again. Only use a dedicated tablet charger.": "Automatisch: gebruik actuele accuwaarden en behoud de stopcontactstatus tussen de grenzen. Optioneel offline laden schakelt in na de ingestelde uitvaltijd (0 = uit). Na herstel gelden de normale grenzen weer. Gebruik alleen een eigen tabletlader.",
   "Manual: use the charger.power state under Objects or in VIS. Thresholds are ignored. Use a separate socket for each tablet; disable competing charging rules.": "Handmatig: gebruik de status charger.power onder Objecten of in VIS. Drempels worden genegeerd. Gebruik een apart stopcontact per tablet en schakel conflicterende laadregels uit.",
   "Brightness": "Helderheid",
   "Choose external lux sensor or Tablet Manager Client front camera. Camera brightness is a relative 0–100 value, not lux. Camera mode does not need an external object ID.": "Kies een externe luxsensor of de frontcamera van Tablet Manager Client. Camerahelderheid is een relatieve waarde van 0–100, geen lux. Cameramodus vereist geen externe object-ID.",
@@ -111,5 +111,6 @@
   "Use a trusted local network. HTTP transmits credentials without transport encryption; HTTPS requires a trusted certificate.": "Gebruik een vertrouwd lokaal netwerk. HTTP verzendt inloggegevens zonder transportversleuteling; HTTPS vereist een vertrouwd certificaat.",
   "Active camera motion polling (seconds)": "Polling actieve camerabeweging (seconden)",
   "Only tablets with active camera motion automation use the faster interval; ordinary polling is used otherwise.": "Alleen tablets met actieve camerabewegingsautomatisering gebruiken het snellere interval; anders geldt normale polling.",
-  "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2: stel starten na herstart en volledig scherm bij openen lokaal in de tabletapp in. Android 10+ gebruikt een aantikbare startmelding; Android 7–9 probeert direct te starten. Diagnostiek staat onder info."
+  "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2: stel starten na herstart en volledig scherm bij openen lokaal in de tabletapp in. Android 10+ gebruikt een aantikbare startmelding; Android 7–9 probeert direct te starten. Diagnostiek staat onder info.",
+  "Offline charging (min, 0 = off)": "Offline laden (min, 0 = uit)"
 }

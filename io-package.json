@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.9",
+    "version": "0.3.10",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager",
@@ -58,6 +58,19 @@
       }
     ],
     "news": {
+      "0.3.10": {
+        "en": "Optional offline charging after a configurable outage; regular battery thresholds resume after recovery",
+        "de": "Optionale Notladung nach einstellbarer Ausfallzeit; nach Wiederverbindung gelten wieder die Akkugrenzen",
+        "ru": "Опциональная зарядка после заданного времени отсутствия связи; после восстановления действуют обычные пределы заряда",
+        "pt": "Carga opcional após um período configurável sem ligação; os limites normais regressam após recuperação",
+        "nl": "Optioneel offline laden na instelbare uitvaltijd; na herstel gelden de normale accugrenzen",
+        "fr": "Charge hors ligne facultative après une durée configurable ; retour aux seuils habituels après rétablissement",
+        "it": "Ricarica offline opzionale dopo una disconnessione configurabile; ripristino delle soglie normali al ritorno della connessione",
+        "es": "Carga opcional tras un tiempo configurable sin conexión; recuperación de los límites habituales al reconectar",
+        "pl": "Opcjonalne ładowanie po konfigurowalnym czasie braku połączenia; powrót do zwykłych progów po odzyskaniu połączenia",
+        "uk": "Опційне заряджання після заданого часу відсутності зв’язку; після відновлення діють звичайні межі",
+        "zh-cn": "断线达到可配置的时间后可选开启充电；连接恢复后重新使用正常电量阈值"
+      },
       "0.3.9": {
         "en": "Retry transient Client status requests once and improve safe connection diagnostics; never retry commands",
         "de": "Vorübergehend fehlgeschlagene Client-Statusabfragen einmal wiederholen und sichere Verbindungsdiagnose verbessern; keine Befehlswiederholung",

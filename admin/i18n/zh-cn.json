@@ -48,7 +48,7 @@
   "Socket switch": "插座开关",
   "Charge at ≤ (%)": "充电阈值 ≤ (%)",
   "Stop at ≥ (%)": "停止阈值 ≥ (%)",
-  "Automatic: switch on at or below the lower limit, switch off at or above the upper limit. Between limits, keep the current socket state. No automatic changes without fresh valid battery data.": "自动：达到或低于下限时开启，达到或高于上限时关闭。在两限之间保持插座当前状态。没有最新有效的电池数据时不自动更改。",
+  "Automatic: use fresh battery values and keep the socket state between limits. Optional offline charging switches on after the configured outage duration (0 = disabled). After recovery, normal thresholds apply again. Only use a dedicated tablet charger.": "自动：使用最新的电池数据，在上下限之间保持插座状态。可选离线充电在达到设定的断线时间后开启（0 = 禁用）。连接恢复后重新使用正常阈值。请仅使用平板专用充电器。",
   "Manual: use the charger.power state under Objects or in VIS. Thresholds are ignored. Use a separate socket for each tablet; disable competing charging rules.": "手动：使用对象或 VIS 中的 charger.power 状态。忽略阈值。每台平板使用单独插座，并禁用冲突的充电规则。",
   "Brightness": "亮度",
   "Choose external lux sensor or Tablet Manager Client front camera. Camera brightness is a relative 0–100 value, not lux. Camera mode does not need an external object ID.": "选择外部照度传感器或 Tablet Manager Client 前置摄像头。摄像头亮度为相对值 0–100，而非勒克斯。摄像头模式无需外部对象 ID。",
@@ -111,5 +111,6 @@
   "Use a trusted local network. HTTP transmits credentials without transport encryption; HTTPS requires a trusted certificate.": "使用可信本地网络。HTTP 传输凭据时不加密；HTTPS 需要可信证书。",
   "Active camera motion polling (seconds)": "活动摄像头运动轮询（秒）",
   "Only tablets with active camera motion automation use the faster interval; ordinary polling is used otherwise.": "仅启用了摄像头运动自动化的平板使用较快的轮询间隔；其他平板使用正常轮询。",
-  "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2：在平板应用本地设置重启后启动及启动时全屏。Android 10+ 使用可点击的启动通知；Android 7–9 尝试直接启动。诊断信息位于 info 下。"
+  "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2：在平板应用本地设置重启后启动及启动时全屏。Android 10+ 使用可点击的启动通知；Android 7–9 尝试直接启动。诊断信息位于 info 下。",
+  "Offline charging (min, 0 = off)": "离线充电（分钟，0 = 关闭）"
 }

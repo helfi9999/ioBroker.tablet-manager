@@ -48,7 +48,7 @@
   "Socket switch": "Przełącznik gniazdka",
   "Charge at ≤ (%)": "Ładuj przy ≤ (%)",
   "Stop at ≥ (%)": "Zatrzymaj przy ≥ (%)",
-  "Automatic: switch on at or below the lower limit, switch off at or above the upper limit. Between limits, keep the current socket state. No automatic changes without fresh valid battery data.": "Automatyczny: włącz przy dolnym progu lub poniżej, wyłącz przy górnym progu lub powyżej. Między progami zachowaj bieżący stan gniazdka. Bez aktualnych, prawidłowych danych baterii nie ma automatycznych zmian.",
+  "Automatic: use fresh battery values and keep the socket state between limits. Optional offline charging switches on after the configured outage duration (0 = disabled). After recovery, normal thresholds apply again. Only use a dedicated tablet charger.": "Automatycznie: używaj aktualnych danych baterii i zachowuj stan gniazda między progami. Opcjonalne ładowanie offline włącza się po ustawionym czasie braku połączenia (0 = wył.). Po odzyskaniu połączenia obowiązują zwykłe progi. Używaj osobnej ładowarki tabletu.",
   "Manual: use the charger.power state under Objects or in VIS. Thresholds are ignored. Use a separate socket for each tablet; disable competing charging rules.": "Ręczny: użyj stanu charger.power w Obiektach lub VIS. Progi są ignorowane. Użyj osobnego gniazdka dla każdego tabletu i wyłącz konkurencyjne reguły ładowania.",
   "Brightness": "Jasność",
   "Choose external lux sensor or Tablet Manager Client front camera. Camera brightness is a relative 0–100 value, not lux. Camera mode does not need an external object ID.": "Wybierz zewnętrzny czujnik luksów lub przednią kamerę Tablet Manager Client. Jasność kamery jest wartością względną 0–100, a nie luksami. Tryb kamery nie wymaga zewnętrznego ID obiektu.",
@@ -111,5 +111,6 @@
   "Use a trusted local network. HTTP transmits credentials without transport encryption; HTTPS requires a trusted certificate.": "Używaj zaufanej sieci lokalnej. HTTP przesyła dane logowania bez szyfrowania transmisji; HTTPS wymaga zaufanego certyfikatu.",
   "Active camera motion polling (seconds)": "Odpytywanie aktywnego ruchu kamery (sekundy)",
   "Only tablets with active camera motion automation use the faster interval; ordinary polling is used otherwise.": "Tylko tablety z aktywną automatyką ruchu kamery używają szybszego interwału; pozostałe zwykłego odpytywania.",
-  "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2: ustaw lokalnie w aplikacji uruchamianie po restarcie i pełny ekran przy starcie. Android 10+ używa powiadomienia startowego do dotknięcia; Android 7–9 próbuje bezpośredniego uruchomienia. Diagnostyka dostępna w info."
+  "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2: ustaw lokalnie w aplikacji uruchamianie po restarcie i pełny ekran przy starcie. Android 10+ używa powiadomienia startowego do dotknięcia; Android 7–9 próbuje bezpośredniego uruchomienia. Diagnostyka dostępna w info.",
+  "Offline charging (min, 0 = off)": "Ładowanie offline (min, 0 = wył.)"
 }

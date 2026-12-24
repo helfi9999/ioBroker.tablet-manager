@@ -380,6 +380,15 @@
               "min": 1,
               "max": 100,
               "width": 125
+            },
+            {
+              "attr": "offlineChargeMinutes",
+              "type": "number",
+              "title": "Offline charging (min, 0 = off)",
+              "default": 0,
+              "min": 0,
+              "max": 1440,
+              "width": 200
             }
           ],
           "xs": 12,
@@ -390,7 +399,7 @@
         "_auto": {
           "type": "staticText",
           "sm": 12,
-          "text": "Automatic: switch on at or below the lower limit, switch off at or above the upper limit. Between limits, keep the current socket state. No automatic changes without fresh valid battery data.",
+          "text": "Automatic: use fresh battery values and keep the socket state between limits. Optional offline charging switches on after the configured outage duration (0 = disabled). After recovery, normal thresholds apply again. Only use a dedicated tablet charger.",
           "xs": 12,
           "md": 12,
           "lg": 12,

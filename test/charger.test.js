@@ -40,7 +40,7 @@ test('charger configuration: off by default, individual limits and manual mode',
     assert.ok(c.devices.every(d=>d.charger.mode==='off'));
     c=normalizeConfig(config([row,{device:'Teclast',mode:'manual',switchId:'zigbee.0.socket.state',min:10,max:95}]));
     assert.equal(c.errors.length,0);
-    assert.deepEqual(c.devices[0].charger,{mode:'auto',switchId:socket,min:30,max:85});
+    assert.deepEqual(c.devices[0].charger,{mode:'auto',switchId:socket,min:30,max:85,offlineChargeMinutes:0});
     assert.equal(c.devices[1].charger.mode,'manual');
 });
 test('charger configuration: invalid limits, own states, duplicates and shared plugs rejected',()=>{
@@ -168,4 +168,138 @@ test('manager routes manual commands to the selected socket, even if tablet is o
     await m.stateChange('tablet-manager.0.Samsung.charger.power',{val:false,ack:true});
     await m.stateChange('tablet-manager.0.Teclast.charger.power',{val:false,ack:false});
     assert.equal(a.writes.length,1);
+});
+
+
+test('offline charging configuration: explicit bounded delay, disabled by default and in manual mode',()=>{
+    for (const [value,expected] of [[undefined,0],[0,0],[10,10],['10',10],[1440,1440],[-1,0],[1441,0],[2.5,0],[true,0],['',0],['invalid',0]]) {
+        const c=normalizeConfig(config([{...row,offlineChargeMinutes:value}]));
+        assert.equal(c.devices[0].charger.offlineChargeMinutes,expected);
+        assert.equal(c.devices[0].charger.mode,'auto');
+    }
+    for (const mode of ['manual','off']) {
+        const c=normalizeConfig(config([{...row,mode,offlineChargeMinutes:10}]));
+        assert.equal(c.devices[0].charger.offlineChargeMinutes,0);
+    }
+});
+
+test('offline charging: brief outage resets; prolonged failure only switches on once and respects confirmation',async()=>{
+    let now=0;
+    const a=new MockAdapter(), warnings=[], infos=[];
+    a.log={warn:msg=>warnings.push(msg),info:msg=>infos.push(msg)};
+    const c=new Charger(a,'Samsung',{...row,offlineChargeMinutes:10},undefined,()=>now);
+    await c.init();
+    assert.equal(a.value('offlineChargeMinutes'),10);
+    await c.apply({offline:true,battery:99});
+    assert.equal(a.value('status'),'offlineWaiting');
+    now=599999;
+    await c.apply({offline:true});
+    assert.equal(a.writes.length,0);
+    await c.apply({battery:50});
+    now=600000;
+    await c.apply({offline:true});
+    now=1199999;
+    await c.apply({offline:true});
+    assert.equal(a.writes.length,0);
+    now=1200000;
+    await c.apply({offline:true,battery:99});
+    assert.deepEqual(a.writes,[{id:socket,val:true,ack:false}]);
+    assert.equal(a.value('offlineChargeActive'),true);
+    assert.equal(a.value('power'),false);
+    assert.equal(a.value('status'),'awaitingConfirmation');
+    await c.apply({offline:true});
+    assert.equal(a.value('power'),null);
+    assert.equal(a.writes.length,1);
+    a.foreign={val:true,ack:true};
+    now+=60001;
+    await c.apply({offline:true,battery:99});
+    assert.equal(a.value('status'),'offlineCharging');
+    assert.equal(a.value('power'),true);
+    assert.equal(a.writes.length,1);
+    assert.equal(warnings.length,1);
+    await c.apply({battery:60});
+    assert.equal(a.value('offlineChargeActive'),false);
+    assert.equal(a.value('status'),'auto');
+    assert.equal(a.writes.length,1);
+    assert.equal(infos.length,1);
+    await c.apply({battery:85});
+    assert.deepEqual(a.writes[1],{id:socket,val:false,ack:false});
+});
+
+test('offline charging: invalid or unconfirmed plug, missing online battery, disabled rule and abort are safe',async()=>{
+    let now=0;
+    const a=new MockAdapter(), ctrl=new AbortController();
+    const c=new Charger(a,'Samsung',{...row,offlineChargeMinutes:1},ctrl.signal,()=>now);
+    await c.init();
+    await c.apply();
+    now=120000;
+    await c.apply();
+    assert.equal(a.writes.length,0);
+    assert.equal(a.value('status'),'waitingForBattery');
+    await c.apply({offline:true});
+    now=180000;
+    a.object={type:'state',common:{type:'number',write:true}};
+    await c.apply({offline:true});
+    assert.equal(a.value('status'),'invalidSwitch');
+    a.object={type:'state',common:{type:'boolean',write:true}};
+    a.foreign={val:false,ack:false};
+    await c.apply({offline:true});
+    assert.equal(a.value('status'),'awaitingConfirmation');
+    assert.equal(a.writes.length,0);
+    // Recovery with invalid battery data must not use a previous reading.
+    a.foreign={val:true,ack:true};
+    await c.apply({battery:NaN});
+    assert.equal(a.value('offlineChargeActive'),false);
+    assert.equal(a.value('status'),'waitingForBattery');
+    a.foreign={val:false,ack:true};
+    await c.apply({offline:true});
+    now+=60000;
+    ctrl.abort();
+    await c.apply({offline:true});
+    assert.equal(a.writes.length,0);
+    const disabled=new Charger(a,'Samsung',{...row,offlineChargeMinutes:0},undefined,()=>now);
+    await disabled.apply({offline:true});
+    now+=86400000;
+    await disabled.apply({offline:true});
+    assert.equal(a.writes.length,0);
+    const manual=new Charger(a,'Samsung',{...row,mode:'manual',offlineChargeMinutes:1},undefined,()=>now);
+    await manual.apply({offline:true});
+    now+=60000;
+    await manual.apply({offline:true});
+    assert.equal(a.writes.length,0);
+});
+
+test('manager offline charging: routes real failed polls to individual opt-in charger and resets after recovery',async t=>{
+    const a=new MockAdapter();
+    a.config=config([{...row,offlineChargeMinutes:1}]);
+    let offline=false, now=0, battery=50;
+    const m=new TabletManager(a,{driverFactory:d=>({
+        commands:new Set(),
+        async read(){
+            if(d.id==='Teclast')return {'info.batteryLevel':20};
+            if(offline)throw new Error('unreachable');
+            return {'info.batteryLevel':battery};
+        }
+    })});
+    await m.start();
+    t.after(async()=>{if(!m.stopping)await m.stop();});
+    m.devices.get('Samsung').charger.now=()=>now;
+    await m.testConnections();
+    offline=true;
+    await m.testConnections();
+    now=59999;
+    await m.testConnections();
+    assert.equal(a.writes.length,0);
+    now=60000;
+    await m.testConnections();
+    assert.deepEqual(a.writes,[{id:socket,val:true,ack:false}]);
+    assert.equal(a.states.get('Samsung.info.online').val,false);
+    a.foreign={val:true,ack:true};
+    offline=false;
+    battery=90;
+    await m.testConnections();
+    assert.deepEqual(a.writes[1],{id:socket,val:false,ack:false});
+    assert.equal(a.value('offlineChargeActive'),false);
+    await m.stop();
+    assert.equal(a.writes.length,2);
 });
