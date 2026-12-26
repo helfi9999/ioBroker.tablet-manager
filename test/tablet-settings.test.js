@@ -129,3 +129,86 @@ test('settings overview uses read-only Admin state, escapes dynamic HTML and dis
     assert.equal(object.common.write,false);
     assert.equal(object.common.read,true);
 });
+
+test('physical display-off: version-aware readback, typed setting and no remote permission or timeout changes',async()=>{
+    const old=normalizeInfo({apiVersion:1,model:'A',physicalSleepEnabled:false,physicalSleepArmed:false});
+    assert.equal(old['info.physicalSleepEnabled'],false);
+    assert.equal(Object.hasOwn(old,'display.physicalSleepEnabled'),false);
+    const v=normalizeInfo({apiVersion:1,model:'A',remoteSettingsAllowed:true,physicalSleepRemoteAllowed:true,
+        physicalSleepEnabled:true,physicalSleepArmed:false,physicalSleepStatus:'Bereit',androidScreenTimeoutSeconds:15});
+    assert.equal(v['display.physicalSleepEnabled'],true);
+    assert.equal(v['info.physicalSleepRemoteAllowed'],true);
+    assert.equal(v['info.androidScreenTimeoutSeconds'],15);
+    const invalid=normalizeInfo({apiVersion:1,model:'A',physicalSleepRemoteAllowed:'true',
+        physicalSleepEnabled:'true',androidScreenTimeoutSeconds:-1});
+    assert.equal(Object.hasOwn(invalid,'display.physicalSleepEnabled'),false);
+    assert.equal(Object.hasOwn(invalid,'info.androidScreenTimeoutSeconds'),false);
+    assert.equal(validatePatch({physicalSleepEnabled:true}),true);
+    assert.equal(validatePatch({physicalSleepEnabled:'true'}),false);
+    for(const key of ['physicalSleepRemoteAllowed','physicalSleepArmed','androidScreenTimeoutSeconds'])
+        assert.equal(validatePatch({[key]:true}),false);
+    const calls=[];
+    const d=new ClientDriver({host:'example.test',port:8765,secret:token},{fetchImpl:async(u,o)=>{
+        calls.push({u,o});
+        return new Response('{"ok":true}');
+    }});
+    await assert.rejects(d.execute('display.physicalSleepEnabled','true'),/Invalid/);
+    await d.execute('display.physicalSleepEnabled',true);
+    assert.deepEqual(JSON.parse(calls[0].o.body),{command:'settings.apply',value:{physicalSleepEnabled:true}});
+    assert.equal(calls.length,1);
+});
+
+test('physical display-off: selected rows require a separate fresh permission, confirmed results include physical status',async()=>{
+    const writes=[],states=new Map();
+    const conf={config:{tabletSettings:[row('Teclast','physicalSleepEnabled','Ein')]},
+        log:{warn(){}},async setStateAsync(id,s){states.set(id,s.val);}};
+    const m=new TabletManager(conf);
+    m.config={devices:[devices[1]]};
+    const values={'info.remoteSettingsAllowed':true,'info.physicalSleepEnabled':false};
+    m.devices.set('Teclast',{id:'Teclast',tail:Promise.resolve(),verified:new Map(),driver:{
+        async read(){return {...values};},
+        async applySettings(patch){writes.push(patch);values['info.physicalSleepEnabled']=patch.physicalSleepEnabled;
+            values['display.physicalSleepEnabled']=patch.physicalSleepEnabled;}
+    }});
+    assert.match(await m.tabletSettings(true),/lokale Display-Aus-Fernkonfiguration erforderlich/);
+    assert.equal(writes.length,0);
+    values['info.physicalSleepRemoteAllowed']=false;
+    assert.match(await m.tabletSettings(true),/lokale Display-Aus-Fernkonfiguration erforderlich/);
+    assert.equal(writes.length,0);
+    values['info.physicalSleepRemoteAllowed']=true;
+    values['info.androidScreenTimeoutSeconds']=15;
+    assert.match(await m.tabletSettings(true),/1 Änderung\(en\) bestätigt/);
+    assert.deepEqual(writes,[{physicalSleepEnabled:true}]);
+    assert.equal(states.get('Teclast.display.physicalSleepEnabled'),true);
+    assert.equal(states.get('Teclast.info.androidScreenTimeoutSeconds'),15);
+    assert.match(states.get('info.tabletSettingsView'),/15 s/);
+    assert.match(await m.tabletSettings(true),/0 Änderung/);
+    assert.equal(writes.length,1);
+});
+
+test('terminal display-off command: no write without both fresh permissions; acknowledged state is not a command',async()=>{
+    const writes=[],states=new Map();
+    const a={namespace:'tablet-manager.0',log:{warn(){}},async setStateAsync(id,s){states.set(id,s.val);}};
+    const m=new TabletManager(a);
+    const key='display.physicalSleepEnabled', id='tablet-manager.0.Teclast.'+key;
+    const values={'info.remoteSettingsAllowed':true,'info.physicalSleepRemoteAllowed':false,[key]:false};
+    const d={id:'Teclast',tail:Promise.resolve(),pending:0,verified:new Map([[key,false]]),latest:new Map(),
+        driver:{commands:new Set([key]),async read(){return {...values};},async execute(k,v){writes.push([k,v]);values[k]=v;}}};
+    m.devices.set(d.id,d);
+    m.poll=async device=>{device.latest=new Map(Object.entries(values));await m.set(d.id+'.'+key,values[key]);return true;};
+    await m.stateChange(id,{val:true,ack:false});
+    assert.equal(writes.length,0);
+    assert.equal(states.get('Teclast.'+key),false);
+    assert.match(states.get('Teclast.info.commandResult'),/separate local/);
+    values['info.physicalSleepRemoteAllowed']=true;
+    values['info.remoteSettingsAllowed']=false;
+    await m.stateChange(id,{val:true,ack:false});
+    assert.equal(writes.length,0);
+    values['info.remoteSettingsAllowed']=true;
+    await m.stateChange(id,{val:true,ack:true});
+    assert.equal(writes.length,0);
+    await m.stateChange(id,{val:true,ack:false});
+    assert.deepEqual(writes,[[key,true]]);
+    assert.equal(states.get('Teclast.'+key),true);
+    assert.match(states.get('Teclast.info.commandResult'),/accepted/);
+});

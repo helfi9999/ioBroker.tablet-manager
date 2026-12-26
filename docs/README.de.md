@@ -289,6 +289,12 @@ Statuswerte u. a. `manual`, `auto`, `waitingForSensor`, `waitingForIdle`, `withi
 
 **0.2.1 – Entwicklungs- und Testversion (Alpha).** Neu: individuelle Ladesteuerung für Fully Kiosk und Tablet Manager Client. Die Android-App 0.2.0 bleibt unverändert. Die bisherige Admin-Schema-Warnung wegen fehlendem `i18n` wird adressiert.
 
+## Display vollständig ausschalten – Fernkonfiguration (ab Adapter 0.3.11 / Client 0.3.8)
+
+Einmal lokal am Tablet **Fernkonfiguration über ioBroker erlauben** und **Display-Aus-Fernkonfiguration erlauben** aktivieren. Kamera, lokales Aufwecken, Benachrichtigungen, geeigneter Android-Timeout (z. B. 15 s) und keine sichere Displaysperre sind Voraussetzungen für das Aktivieren. Diese Android-Einstellungen bleiben lokal, es werden keine neuen Berechtigungen angefordert. Das Tablet muss beim Ändern sichtbar sein. Aktivierung gilt ab dem nächsten neuen Schwarzbild-Zyklus, nicht mitten in einem REST-Aufruf. Bei ausgeschaltetem Display zunächst aufwecken.
+
+Im Adapter unter Tablet-Einstellungen den betreffenden Gerätenamen und „Display vollständig ausschalten (experimentell)“ mit Ein/Aus auswählen oder über die Objekte den booleschen Datenpunkt `display.physicalSleepEnabled` mit ack=false schreiben. Beispiel Terminal: `iobroker state set tablet-manager.0.Teclast-M65.display.physicalSleepEnabled true`. Kontrolle: `info.physicalSleepEnabled`, `info.physicalSleepRemoteAllowed`, `info.physicalSleepArmed`, `info.physicalSleepStatus`, `info.androidScreenTimeoutSeconds` (nur lesen). Die tatsächliche Aufweckfunktion bleibt experimentell.
+
 ## Ladesteuerung (ab 0.2.1)
 
 Im ioBroker Admin unter **Instanzen → tablet-manager.0 → Ladegerät** je Tablet eine Zeile hinzufügen. Den exakten Gerätenamen aus dem Reiter Geräte eintragen (z. B. Samsung). Eine eigene schaltbare Steckdose mit einem les- und schreibbaren Boolean-Datenpunkt auswählen. Beispielwerte (frei änderbar): Einschalten bei 25 %, Ausschalten bei 80 %. Die untere Grenze muss in der Automatik kleiner als die obere sein.

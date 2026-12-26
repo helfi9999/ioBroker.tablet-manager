@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.10",
+    "version": "0.3.11",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager",
@@ -58,6 +58,19 @@
       }
     ],
     "news": {
+      "0.3.11": {
+        "en": "Remote configuration of experimental physical display-off and read-only sleep diagnostics with separate local consent",
+        "de": "Fernkonfiguration des experimentellen Display-Aus und lesbare Display-Aus-Diagnose mit separater lokaler Freigabe",
+        "ru": "Удалённая настройка экспериментального выключения дисплея и диагностика с отдельным локальным разрешением",
+        "pt": "Configuração remota do desligamento experimental do ecrã e diagnóstico de leitura com autorização local separada",
+        "nl": "Configuratie op afstand van experimenteel schermuitschakelen en uitleesbare diagnose met aparte lokale toestemming",
+        "fr": "Configuration à distance de l’extinction expérimentale de l’écran et diagnostic en lecture seule avec autorisation locale séparée",
+        "it": "Configurazione remota dello spegnimento sperimentale dello schermo e diagnostica in sola lettura con consenso locale separato",
+        "es": "Configuración remota del apagado experimental de pantalla y diagnóstico de solo lectura con permiso local separado",
+        "pl": "Zdalna konfiguracja eksperymentalnego wyłączenia ekranu i diagnostyka tylko do odczytu z osobną zgodą lokalną",
+        "uk": "Віддалена конфігурація експериментального вимкнення дисплея та діагностика лише для читання з окремим локальним дозволом",
+        "zh-cn": "远程配置实验性显示屏关闭和只读诊断，需单独本地授权"
+      },
       "0.3.10": {
         "en": "Optional offline charging after a configurable outage; regular battery thresholds resume after recovery",
         "de": "Optionale Notladung nach einstellbarer Ausfallzeit; nach Wiederverbindung gelten wieder die Akkugrenzen",

@@ -112,5 +112,7 @@
   "Active camera motion polling (seconds)": "Consulta de movimiento de cámara activa (segundos)",
   "Only tablets with active camera motion automation use the faster interval; ordinary polling is used otherwise.": "Solo las tabletas con automatización activa del movimiento de cámara usan el intervalo rápido; las demás usan consulta normal.",
   "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2: configura localmente en la app el inicio tras reinicio y la pantalla completa al arrancar. Android 10+ usa una notificación de inicio pulsable; Android 7–9 intenta el inicio directo. Diagnóstico disponible en info.",
-  "Offline charging (min, 0 = off)": "Carga sin conexión (min, 0 = desactivada)"
+  "Offline charging (min, 0 = off)": "Carga sin conexión (min, 0 = desactivada)",
+  "Physical display-off (experimental)": "Apagar completamente la pantalla (experimental)",
+  "Physical display-off requires Client 0.3.8, separate local permission, camera and local wake, notifications, supported Android timeout and no secure lock. Wake the tablet first. Android timeout is read-only.": "Requiere Client 0.3.8, permiso local separado, cámara, activación local, notificaciones, tiempo de espera Android compatible y ausencia de bloqueo seguro. Despierta primero la tableta. Tiempo de espera de solo lectura."
 }

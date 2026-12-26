@@ -1,6 +1,6 @@
 {
   "name": "iobroker.tablet-manager",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "description": "Extensible local tablet management for ioBroker",
   "author": {
     "name": "helfi9999",

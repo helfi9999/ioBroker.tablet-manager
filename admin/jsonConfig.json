@@ -901,6 +901,10 @@
                 {
                   "value": "visRecoveryEnabled",
                   "label": "Recover VIS after outage"
+                },
+                {
+                  "value": "physicalSleepEnabled",
+                  "label": "Physical display-off (experimental)"
                 }
               ]
             },
@@ -955,6 +959,15 @@
           "md": 6,
           "lg": 6,
           "xl": 6
+        },
+        "_physicalSleepHelp": {
+          "type": "staticText",
+          "text": "Physical display-off requires Client 0.3.8, separate local permission, camera and local wake, notifications, supported Android timeout and no secure lock. Wake the tablet first. Android timeout is read-only.",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         }
       }
     },

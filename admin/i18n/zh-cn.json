@@ -112,5 +112,7 @@
   "Active camera motion polling (seconds)": "活动摄像头运动轮询（秒）",
   "Only tablets with active camera motion automation use the faster interval; ordinary polling is used otherwise.": "仅启用了摄像头运动自动化的平板使用较快的轮询间隔；其他平板使用正常轮询。",
   "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2：在平板应用本地设置重启后启动及启动时全屏。Android 10+ 使用可点击的启动通知；Android 7–9 尝试直接启动。诊断信息位于 info 下。",
-  "Offline charging (min, 0 = off)": "离线充电（分钟，0 = 关闭）"
+  "Offline charging (min, 0 = off)": "离线充电（分钟，0 = 关闭）",
+  "Physical display-off (experimental)": "完全关闭显示屏（实验性）",
+  "Physical display-off requires Client 0.3.8, separate local permission, camera and local wake, notifications, supported Android timeout and no secure lock. Wake the tablet first. Android timeout is read-only.": "需要客户端 0.3.8、单独的本地授权、摄像头、本地唤醒、通知、受支持的 Android 超时且无安全锁屏。请先唤醒平板。Android 超时为只读。"
 }
