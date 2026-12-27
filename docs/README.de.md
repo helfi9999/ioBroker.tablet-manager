@@ -14,11 +14,11 @@ Die nachfolgenden älteren Versionshinweise sind historisch; Android-Builds und 
 
 ## Android-App installieren
 
-**[Aktuelle signierte APK herunterladen](https://github.com/helfi9999/tablet-manager-android/releases/latest/download/Tablet-Manager-Client.apk)** · [Alle Releases](https://github.com/helfi9999/tablet-manager-android/releases)
+**[Android Client 0.3.8 (Pre-Release) herunterladen](https://github.com/helfi9999/tablet-manager-android/releases/tag/client-v0.3.8)** · [Alle Releases](https://github.com/helfi9999/tablet-manager-android/releases)
 
-Scanne den QR-Code mit deinem Android-Tablet, um die aktuelle APK zu öffnen:
+Scanne den QR-Code mit deinem Android-Tablet, um die Release-Seite zu öffnen. Die signierte APK findest du unter **Assets**.
 
-[<img src="Tablet-Manager-Download-QR.png" alt="QR-Code zum Download des Tablet Manager Clients" width="220">](https://github.com/helfi9999/tablet-manager-android/releases/latest/download/Tablet-Manager-Client.apk)
+[<img src="Tablet-Manager-Download-QR.png" alt="QR-Code zur Release-Seite des Tablet Manager Clients 0.3.8" width="220">](https://github.com/helfi9999/tablet-manager-android/releases/tag/client-v0.3.8)
 
 1. Android 7.1 oder neuer: APK herunterladen, über Downloads öffnen und die Installation bestätigen. Falls erforderlich die Installation aus der verwendeten Quelle vorübergehend zulassen.
 2. App öffnen, eigene VIS-Adresse eintragen, lokale REST-Steuerung einschalten und IP-Adresse sowie individuellen API-Token im ioBroker-Adapter eintragen. Token privat halten. Jedes Tablet erhält ein eigenes Geräteprofil.

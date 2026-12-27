@@ -37,9 +37,9 @@ Removing or disabling a tablet leaves its existing data points in place but mark
 
 ## Android client
 
-The Android app is maintained separately. Download the signed APK from the [Android client releases](https://github.com/helfi9999/tablet-manager-android/releases). The client is optional when using Fully Kiosk.
+The Android app is maintained separately. Download the signed APK under **Assets** on the [Android Client 0.3.8 pre-release page](https://github.com/helfi9999/tablet-manager-android/releases/tag/client-v0.3.8). See [all Android client releases](https://github.com/helfi9999/tablet-manager-android/releases) for other versions. The client is optional when using Fully Kiosk.
 
-[![APK download QR code](docs/Tablet-Manager-Download-QR.png)](https://github.com/helfi9999/tablet-manager-android/releases/latest/download/Tablet-Manager-Client.apk)
+[![Android Client 0.3.8 release QR code](docs/Tablet-Manager-Download-QR.png)](https://github.com/helfi9999/tablet-manager-android/releases/tag/client-v0.3.8)
 
 Use the supported install/update procedure of Android. Existing installations through client version 0.3.0 require the signed transitional client 0.3.1 from the [historical client releases](https://github.com/helfi9999/ioBroker.tablet-manager/releases) before switching to the separate client repository. Do not uninstall the existing client simply to update it.
 
