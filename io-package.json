@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.11",
+    "version": "0.3.12",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager",
@@ -58,6 +58,19 @@
       }
     ],
     "news": {
+      "0.3.12": {
+        "en": "Correct read-only display status roles and translate data point names into eleven languages.",
+        "de": "Rollen schreibgeschützter Displaystatus korrigiert und Datenpunktnamen in elf Sprachen übersetzt.",
+        "ru": "Исправлены роли статусов экрана и добавлены 11 языков для имён точек данных.",
+        "pt": "Corrige os papéis dos estados do ecrã e traduz nomes dos pontos de dados em onze idiomas.",
+        "nl": "Corrigeert schermstatusrollen en vertaalt datapuntnamen in elf talen.",
+        "fr": "Corrige les rôles d’état de l’écran et traduit les noms de points de données en onze langues.",
+        "it": "Corregge i ruoli dello stato schermo e traduce i nomi dei punti dati in undici lingue.",
+        "es": "Corrige los roles del estado de pantalla y traduce nombres de puntos de datos a once idiomas.",
+        "pl": "Poprawiono role stanu ekranu i nazwy punktów danych w jedenastu językach.",
+        "uk": "Виправлено ролі стану екрана та перекладено назви точок даних одинадцятьма мовами.",
+        "zh-cn": "修正屏幕状态角色，并为数据点名称提供十一种语言翻译。"
+      },
       "0.3.11": {
         "en": "Remote configuration of experimental physical display-off and read-only sleep diagnostics with separate local consent",
         "de": "Fernkonfiguration des experimentellen Display-Aus und lesbare Display-Aus-Diagnose mit separater lokaler Freigabe",
@@ -109,19 +122,6 @@
         "pl": "Zaktualizowano wymagania, układ Admin i liczniki czasu; przygotowano zaufane publikowanie",
         "uk": "Оновлено вимоги, розмітку Admin і таймери; підготовлено довірену публікацію",
         "zh-cn": "更新仓库要求、管理界面布局及生命周期定时器；准备可信发布"
-      },
-      "0.3.7": {
-        "en": "Separate Android client repository, updated project metadata and icon",
-        "de": "Eigenständiges Android-Client-Repository, aktualisierte Projektmetadaten und Logo",
-        "ru": "Отдельный репозиторий клиента Android, обновлённые метаданные проекта и значок",
-        "pt": "Repositório separado do cliente Android, metadados do projeto e ícone atualizados",
-        "nl": "Afzonderlijke repository voor de Android-client, bijgewerkte projectmetadata en pictogram",
-        "fr": "Dépôt séparé pour le client Android, métadonnées du projet et icône mises à jour",
-        "it": "Repository separato per il client Android, metadati del progetto e icona aggiornati",
-        "es": "Repositorio independiente del cliente Android, metadatos del proyecto e icono actualizados",
-        "pl": "Osobne repozytorium klienta Android, zaktualizowane metadane projektu i ikona",
-        "uk": "Окремий репозиторій клієнта Android, оновлені метадані проєкту та піктограма",
-        "zh-cn": "独立的 Android 客户端仓库，更新项目元数据和图标"
       }
     },
     "extIcon": "https://raw.githubusercontent.com/helfi9999/ioBroker.tablet-manager/main/admin/tablet-manager.png",
@@ -183,7 +183,16 @@
       "common": {
         "name": {
           "en": "Information",
-          "de": "Information"
+          "de": "Information",
+          "ru": "Информация",
+          "pt": "Informação",
+          "nl": "Informatie",
+          "fr": "Informations",
+          "it": "Informazioni",
+          "es": "Información",
+          "pl": "Informacje",
+          "uk": "Інформація",
+          "zh-cn": "信息"
         }
       },
       "native": {}
@@ -194,7 +203,16 @@
       "common": {
         "name": {
           "en": "At least one device connected",
-          "de": "Mindestens ein Gerät erreichbar"
+          "de": "Mindestens ein Gerät erreichbar",
+          "ru": "Подключено хотя бы одно устройство",
+          "pt": "Pelo menos um dispositivo ligado",
+          "nl": "Minstens één apparaat verbonden",
+          "fr": "Au moins un appareil connecté",
+          "it": "Almeno un dispositivo connesso",
+          "es": "Al menos un dispositivo conectado",
+          "pl": "Co najmniej jedno urządzenie połączone",
+          "uk": "Підключено хоча б один пристрій",
+          "zh-cn": "至少一个设备已连接"
         },
         "type": "boolean",
         "role": "indicator.connected",
@@ -210,7 +228,16 @@
       "common": {
         "name": {
           "en": "Tablet settings overview",
-          "de": "Übersicht der ausgelesenen Tablet-Einstellungen"
+          "de": "Übersicht der ausgelesenen Tablet-Einstellungen",
+          "ru": "Обзор настроек планшета",
+          "pt": "Resumo das configurações do tablet",
+          "nl": "Overzicht tabletinstellingen",
+          "fr": "Aperçu des réglages de la tablette",
+          "it": "Panoramica impostazioni tablet",
+          "es": "Resumen de ajustes de tablet",
+          "pl": "Przegląd ustawień tabletu",
+          "uk": "Огляд налаштувань планшета",
+          "zh-cn": "平板设置概览"
         },
         "type": "string",
         "role": "html",

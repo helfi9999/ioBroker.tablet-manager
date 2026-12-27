@@ -70,10 +70,18 @@ test('manager publishes Client-only commands and read-only physical display; Ful
  t.after(()=>m.stop());
  await m.testConnections();
  assert.equal(objects.get('Client.display.power').common.write,false);
+ assert.equal(objects.get('Client.display.power').common.role,'indicator');
  assert.equal(objects.get('Client.display.blank').common.write,true);
  assert.equal(objects.get('Client.display.brightness').common.min,1);
  assert.equal(objects.has('Client.display.screensaver'),false);
  assert.equal(objects.get('Fully.display.power').common.write,true);
+ assert.equal(objects.get('Fully.display.power').common.role,'switch');
+ for (const [id,obj] of objects) {
+  if(obj.type==='device') continue;
+  for(const lang of ['en','de','ru','pt','nl','fr','it','es','pl','uk','zh-cn'])
+   assert.ok(obj.common.name[lang]?.trim(),id+' missing '+lang);
+  if(obj.type==='state'&&obj.common.role==='switch') assert.equal(obj.common.write,true,id);
+ }
  assert.equal(objects.has('Fully.display.blank'),false);
  assert.equal(states.get('Client.info.online').val,true);
  assert.equal(states.get('Fully.info.online').val,true);

@@ -109,6 +109,10 @@ CI tests Node.js 22, 24 and 26 on Linux and Windows. Pushing a matching `v`-pref
 
 ## Changelog
 
+### 0.3.12 (2026-12-27)
+
+- Correct the role of read-only display power states and provide all eleven recommended object name translations, including existing objects. No change to device commands, automations or Android Client 0.3.8.
+
 ### 0.3.11 (2026-12-26)
 
 - Experimental physical display-off configuration with Client 0.3.8. A separate local opt-in is required in addition to normal remote configuration; no permission or Android system settings can be changed remotely. Use Tablet settings or write boolean `display.physicalSleepEnabled` (ack=false). Client must be visible; enabling takes effect on the next new blank cycle. Wake the tablet first if already asleep. Read-only diagnostics include enabled preference, separate grant, armed state, sleep status and Android timeout. No change to charging or wake behavior.
