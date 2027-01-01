@@ -12,6 +12,10 @@
 
 Die nachfolgenden älteren Versionshinweise sind historisch; Android-Builds und Signierung erfolgen künftig im separaten Client-Repository.
 
+## Ferndiagnose (Testversion 0.3.13)
+
+Android Client 0.3.10 oder neuer installieren und lokal **Diagnoseabruf über ioBroker erlauben** einschalten. In der Instanzkonfiguration unter **Diagnose** das gewünschte Tablet auswählen. Das Protokoll wird einmalig abgerufen und kann als Textdatei heruntergeladen oder kopiert werden. Für eine neue Abfrage die leere Auswahl und danach das Tablet wählen. Die Freigabe ist standardmäßig aus und kann nicht ferngesteuert werden. Auch im vom Client selbst gesteuerten Display-Aus-Zyklus möglich, sofern seine authentifizierte REST-API erreichbar ist. Keine dauerhafte Kopie im ioBroker-Dateisystem oder in Datenpunkten. Keine Portfreigabe; nur im geschützten WLAN verwenden.
+
 ## Android-App installieren
 
 **[Android Client 0.3.8 (Pre-Release) herunterladen](https://github.com/helfi9999/tablet-manager-android/releases/tag/client-v0.3.8)** · [Alle Releases](https://github.com/helfi9999/tablet-manager-android/releases)

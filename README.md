@@ -109,6 +109,11 @@ CI tests Node.js 22, 24 and 26 on Linux and Windows. Pushing a matching `v`-pref
 
 ## Changelog
 
+### 0.3.13 (test build)
+
+- New **Diagnostics** tab: select an active Tablet Manager Client 0.3.10+ to request its last 300 local diagnostic entries. Enable **Diagnoseabruf über ioBroker erlauben** in the app first (off by default). Read-only and independent of remote configuration. No wake command, background access expansion, automatic polling, or persistent diagnostic state/file in ioBroker.
+- The Admin view provides escaped, selectable text and a browser-local .txt download link; if the browser blocks this link, copy the displayed text to a text file. Only the current request is displayed; select another tablet (or the empty choice and then the original tablet) to request a fresh snapshot. Trusted local network only: the existing REST API uses HTTP.
+
 ### 0.3.12 (2026-12-27)
 
 - Correct the role of read-only display power states and provide all eleven recommended object name translations, including existing objects. No change to device commands, automations or Android Client 0.3.8.

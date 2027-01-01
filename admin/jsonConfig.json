@@ -971,6 +971,50 @@
         }
       }
     },
+    "diagnosticsTab": {
+      "type": "panel",
+      "label": "Diagnostics",
+      "items": {
+        "_description": {
+          "type": "staticText",
+          "text": "Select a tablet to request its log. Local permission is required (Client 0.3.10+).",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "_diagnosticDevice": {
+          "type": "selectSendTo",
+          "command": "listDiagnosticTablets",
+          "label": "Select tablet to read diagnostics",
+          "manual": false,
+          "noTranslation": true,
+          "default": "",
+          "data": {},
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "_diagnosticLog": {
+          "type": "textSendTo",
+          "command": "readDiagnostics",
+          "label": "Diagnostic log",
+          "container": "html",
+          "jsonData": "{\"device\":\"${data._diagnosticDevice}\"}",
+          "alsoDependsOn": [
+            "_diagnosticDevice"
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        }
+      }
+    },
     "settingsTab": {
       "type": "panel",
       "label": "Settings",

@@ -114,5 +114,9 @@
   "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2: Autostart nach Neustart und Vollbild beim App-Start lokal am Tablet einstellen. Android 10+ nutzt eine Start-Benachrichtigung zum Antippen; Android 7–9 versuchen den direkten Start. Status unter info verfügbar.",
   "Offline charging (min, 0 = off)": "Notladung (Min., 0 = aus)",
   "Physical display-off (experimental)": "Display vollständig ausschalten (experimentell)",
-  "Physical display-off requires Client 0.3.8, separate local permission, camera and local wake, notifications, supported Android timeout and no secure lock. Wake the tablet first. Android timeout is read-only.": "Display-Aus benötigt Client 0.3.8, separate lokale Freigabe, Kamera, lokales Aufwecken, Benachrichtigungen, passenden Android-Timeout und keine sichere Sperre. Tablet zuerst aufwecken. Android-Timeout nur lesbar."
+  "Physical display-off requires Client 0.3.8, separate local permission, camera and local wake, notifications, supported Android timeout and no secure lock. Wake the tablet first. Android timeout is read-only.": "Display-Aus benötigt Client 0.3.8, separate lokale Freigabe, Kamera, lokales Aufwecken, Benachrichtigungen, passenden Android-Timeout und keine sichere Sperre. Tablet zuerst aufwecken. Android-Timeout nur lesbar.",
+  "Diagnostics": "Diagnose",
+  "Select a tablet to request its log. Local permission is required (Client 0.3.10+).": "Tablet auswählen, um das Protokoll abzurufen. Lokale Freigabe erforderlich (Client 0.3.10+).",
+  "Select tablet to read diagnostics": "Tablet für Diagnoseabruf auswählen",
+  "Diagnostic log": "Diagnoseprotokoll"
 }

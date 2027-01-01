@@ -114,5 +114,9 @@
   "Client 0.2.2: set reboot startup and fullscreen on launch locally in the tablet app. Android 10+ uses a user-tappable startup notification; Android 7–9 attempts direct launch. Diagnostics are available under info.": "Client 0.2.2：在平板应用本地设置重启后启动及启动时全屏。Android 10+ 使用可点击的启动通知；Android 7–9 尝试直接启动。诊断信息位于 info 下。",
   "Offline charging (min, 0 = off)": "离线充电（分钟，0 = 关闭）",
   "Physical display-off (experimental)": "完全关闭显示屏（实验性）",
-  "Physical display-off requires Client 0.3.8, separate local permission, camera and local wake, notifications, supported Android timeout and no secure lock. Wake the tablet first. Android timeout is read-only.": "需要客户端 0.3.8、单独的本地授权、摄像头、本地唤醒、通知、受支持的 Android 超时且无安全锁屏。请先唤醒平板。Android 超时为只读。"
+  "Physical display-off requires Client 0.3.8, separate local permission, camera and local wake, notifications, supported Android timeout and no secure lock. Wake the tablet first. Android timeout is read-only.": "需要客户端 0.3.8、单独的本地授权、摄像头、本地唤醒、通知、受支持的 Android 超时且无安全锁屏。请先唤醒平板。Android 超时为只读。",
+  "Diagnostics": "诊断",
+  "Select a tablet to request its log. Local permission is required (Client 0.3.10+).": "选择平板以获取日志。需要本地授权（客户端 0.3.10+）。",
+  "Select tablet to read diagnostics": "选择要诊断的平板",
+  "Diagnostic log": "诊断日志"
 }

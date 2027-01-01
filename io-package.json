@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "tablet-manager",
-    "version": "0.3.12",
+    "version": "0.3.13",
     "titleLang": {
       "en": "Tablet Manager",
       "de": "Tablet Manager",
@@ -58,6 +58,19 @@
       }
     ],
     "news": {
+      "0.3.13": {
+        "en": "Optional authenticated remote diagnostic log retrieval for Client 0.3.10 and later.",
+        "de": "Optionaler authentifizierter Ferndiagnoseabruf für Client ab 0.3.10.",
+        "ru": "Необязательное получение журнала диагностики с аутентификацией для клиента 0.3.10 и новее.",
+        "pt": "Obtenção remota opcional e autenticada do registo de diagnóstico para o cliente 0.3.10 e superior.",
+        "nl": "Optioneel geauthenticeerd op afstand opvragen van het diagnoselogboek voor client 0.3.10 en hoger.",
+        "fr": "Récupération distante facultative et authentifiée du journal de diagnostic pour le client 0.3.10 et ultérieur.",
+        "it": "Recupero remoto opzionale autenticato del registro diagnostico per il client 0.3.10 e successivi.",
+        "es": "Obtención remota opcional y autenticada del registro de diagnóstico para el cliente 0.3.10 y posteriores.",
+        "pl": "Opcjonalne uwierzytelnione zdalne pobieranie dziennika diagnostycznego klienta 0.3.10 i nowszych.",
+        "uk": "Необов’язкове віддалене отримання журналу діагностики з автентифікацією для клієнта 0.3.10 і новіших.",
+        "zh-cn": "支持客户端 0.3.10 及更高版本的可选认证远程诊断日志获取。"
+      },
       "0.3.12": {
         "en": "Correct read-only display status roles and translate data point names into eleven languages.",
         "de": "Rollen schreibgeschützter Displaystatus korrigiert und Datenpunktnamen in elf Sprachen übersetzt.",
