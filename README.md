@@ -145,4 +145,4 @@ Earlier development history is retained in the [German archive](docs/README.de.m
 
 MIT License. See [LICENSE](LICENSE).
 
-Copyright (c) 2026 Tablet Manager contributors <helfi9999@gmail.com>
+Copyright (c) 2026-2027 Tablet Manager contributors <helfi9999@gmail.com>
